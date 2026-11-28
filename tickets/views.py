@@ -1,3 +1,6 @@
+import csv
+from django.http import HttpResponse
+from django.db.models import Count, Q
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import login, logout
 from django.contrib.auth.forms import AuthenticationForm
@@ -155,12 +158,35 @@ def reportes_view(request):
         
     total_tickets = Ticket.objects.count()
     resueltos = Ticket.objects.filter(estado='RESUELTO').count()
-    pendientes = Ticket.objects.filter(estado='A_RESOLUCION').count()
+    pendientes = Ticket.objects.filter(estado__in=['ABIERTO', 'A_RESOLUCION']).count()
+    criticos = Ticket.objects.filter(criticidad__in=['CRITICA', 'ALTA']).count()
+
+    # Desglose operacional por Área Destino
+    area_labels = dict(Ticket._meta.get_field('area_destino').choices)
+    raw_areas = Ticket.objects.values('area_destino').annotate(
+        total=Count('id'),
+        pendientes=Count('id', filter=Q(estado__in=['ABIERTO', 'A_RESOLUCION'])),
+        resueltos=Count('id', filter=Q(estado='RESUELTO')),
+        alta_crit=Count('id', filter=Q(criticidad__in=['ALTA', 'CRITICA'])),
+    ).order_by('-total')
+
+    por_area = [
+        {
+            'nombre': area_labels.get(item['area_destino'], item['area_destino']),
+            'total': item['total'],
+            'pendientes': item['pendientes'],
+            'resueltos': item['resueltos'],
+            'alta_crit': item['alta_crit'],
+        }
+        for item in raw_areas
+    ]
     
     return render(request, 'tickets/reportes.html', {
         'total': total_tickets,
         'resueltos': resueltos,
         'pendientes': pendientes,
+        'criticos': criticos,
+        'por_area': por_area,
     })
 
 
@@ -178,3 +204,34 @@ def auditoria_view(request):
         'logs_admin': logs_admin,
         'tickets_traza': tickets_traza,
     })
+
+
+@never_cache
+@login_required
+def exportar_auditoria_csv(request):
+    perfil = getattr(request.user, 'perfil', None)
+    if not request.user.is_superuser and (not perfil or perfil.rol not in ['JEFE', 'JEFE_MESA']):
+        raise PermissionDenied("Acceso restringido exclusivamente al rol Administrador / Jefe de Mesa.")
+
+    response = HttpResponse(content_type='text/csv; charset=utf-8')
+    response['Content-Disposition'] = 'attachment; filename="auditoria_consultenos_desk.csv"'
+    response.write('\ufeff')  # BOM UTF-8 para abrir directo en Excel sin romper tildes
+
+    writer = csv.writer(response, delimiter=';')
+    writer.writerow(['Expediente', 'Fecha Creacion', 'Asunto', 'RUT Cliente', 'Area Destino', 'Criticidad', 'Estado', 'Creado Por', 'Cerrado Por', 'Fecha Cierre'])
+
+    for t in Ticket.objects.select_related('creado_por', 'cerrado_por').order_by('-fecha_creacion'):
+        writer.writerow([
+            f'TCK-{t.id:04d}',
+            t.fecha_creacion.strftime('%d/%m/%Y %H:%M'),
+            t.asunto,
+            t.rut_cliente,
+            t.get_area_destino_display(),
+            t.get_criticidad_display(),
+            t.get_estado_display(),
+            t.creado_por.username if t.creado_por else 'Sistema',
+            t.cerrado_por.username if t.cerrado_por else 'Pendiente',
+            t.fecha_cierre.strftime('%d/%m/%Y %H:%M') if t.fecha_cierre else '-',
+        ])
+
+    return response

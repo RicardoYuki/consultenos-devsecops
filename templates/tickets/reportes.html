@@ -8,46 +8,31 @@
             <span class="hud-tag">KPI &amp; SLA</span>
         </div>
         <h3 class="mb-0 card-title-main">Métricas Operacionales del Servicio</h3>
-        <small class="card-subtitle-main">Indicadores consolidados de atención, resolución y carga pendiente</small>
+        <small class="card-subtitle-main">Indicadores consolidados de atención, resolución y carga por departamento</small>
     </div>
 </div>
 
-<div class="row g-4 mb-4">
-    <div class="col-12 col-md-4">
-        <div class="bento-card h-100">
-            <div class="bento-card-header">
-                <span class="bento-label m-0 text-uppercase fw-bold">Total Incidentes</span>
-                <span class="hud-tag">100%</span>
-            </div>
-            <div class="kpi-mini-value" style="font-size: 2.2rem;">{{ total }}</div>
-            <small class="card-subtitle-main d-block mt-2">Tiques históricos ingresados en plataforma</small>
-        </div>
+<div class="kpi-strip mb-4">
+    <div class="kpi-mini-card">
+        <span class="kpi-mini-label">Total Incidentes</span>
+        <span class="kpi-mini-value">{{ total }}</span>
     </div>
-
-    <div class="col-12 col-md-4">
-        <div class="bento-card h-100">
-            <div class="bento-card-header">
-                <span class="bento-label m-0 text-uppercase fw-bold">Pendientes / A Resolución</span>
-                <span class="hud-tag" style="color: #f59e0b;">Activos</span>
-            </div>
-            <div class="kpi-mini-value" style="font-size: 2.2rem; color: #f59e0b;">{{ pendientes }}</div>
-            <small class="card-subtitle-main d-block mt-2">Derivados a áreas técnicas en espera de cierre</small>
-        </div>
+    <div class="kpi-mini-card">
+        <span class="kpi-mini-label">Pendientes / Activos</span>
+        <span class="kpi-mini-value" style="color: #f59e0b;">{{ pendientes }}</span>
     </div>
-
-    <div class="col-12 col-md-4">
-        <div class="bento-card h-100">
-            <div class="bento-card-header">
-                <span class="bento-label m-0 text-uppercase fw-bold">Incidentes Resueltos</span>
-                <span class="hud-tag" style="color: var(--accent-secondary);">Cerrados</span>
-            </div>
-            <div class="kpi-mini-value" style="font-size: 2.2rem; color: var(--accent-secondary);">{{ resueltos }}</div>
-            <small class="card-subtitle-main d-block mt-2">Casos atendidos con observación técnica registrada</small>
-        </div>
+    <div class="kpi-mini-card">
+        <span class="kpi-mini-label">Incidentes Resueltos</span>
+        <span class="kpi-mini-value" style="color: var(--accent-secondary);">{{ resueltos }}</span>
+    </div>
+    <div class="kpi-mini-card">
+        <span class="kpi-mini-label">Prioridad Alta / Crítica</span>
+        <span class="kpi-mini-value" style="color: #ef4444;">{{ criticos }}</span>
     </div>
 </div>
 
-<div class="bento-card">
+<!-- Barra de Efectividad -->
+<div class="bento-card mb-4">
     <div class="bento-card-header">
         <div class="bento-title-group">
             <span class="bento-icon-box">
@@ -62,16 +47,47 @@
         <span class="hud-tag" id="pctResolucionBadge">0%</span>
     </div>
 
-    <p class="card-subtitle-main small mb-3">
-        Porcentaje de cumplimiento de cierre técnico respecto al volumen total de incidentes capturados por la mesa de ayuda.
-    </p>
-
     <div style="width: 100%; height: 14px; background: var(--input-bg); border: 1px solid var(--border-color); border-radius: 999px; overflow: hidden;">
         <div id="pctResolucionBar" style="height: 100%; width: 0%; background: var(--btn-submit-bg); transition: width 0.5s ease;"></div>
     </div>
+</div>
 
-    <div class="d-flex justify-content-end mt-4">
-        <a href="{% url 'dashboard' %}" class="btn btn-soft-cancel">Volver a la Bandeja</a>
+<!-- Desglose por Área Técnica -->
+<div class="glass-card">
+    <div class="db-toolbar">
+        <div class="d-flex align-items-center gap-2">
+            <span class="hud-tag">Carga por Jurisdicción</span>
+            <span class="card-subtitle-main small">Distribución de incidentes por área resolutora</span>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover db-grid-table align-middle">
+            <thead>
+                <tr>
+                    <th>Área Técnica Resolutora</th>
+                    <th class="text-center" style="width: 140px;">Total Tiques</th>
+                    <th class="text-center" style="width: 140px;">Pendientes</th>
+                    <th class="text-center" style="width: 140px;">Resueltos</th>
+                    <th class="text-center" style="width: 160px;">Alta / Crítica</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for a in por_area %}
+                <tr>
+                    <td data-label="Área"><span class="pill-tag">{{ a.nombre }}</span></td>
+                    <td data-label="Total" class="text-center fw-bold font-monospace">{{ a.total }}</td>
+                    <td data-label="Pendientes" class="text-center font-monospace" style="color: #f59e0b;">{{ a.pendientes }}</td>
+                    <td data-label="Resueltos" class="text-center font-monospace" style="color: var(--accent-secondary);">{{ a.resueltos }}</td>
+                    <td data-label="Alta/Crítica" class="text-center font-monospace" style="color: #ef4444;">{{ a.alta_crit }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center py-4 card-subtitle-main">Aún no existen datos suficientes para desglosar por área.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
     </div>
 </div>
 

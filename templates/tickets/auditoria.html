@@ -4,20 +4,24 @@
 <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
     <div>
         <div class="d-flex align-items-center gap-2 mb-1">
-            <span class="hud-tag" style="color: var(--accent-secondary);">Solo Administrador</span>
+            <span class="hud-tag" style="color: var(--accent-secondary);">Supervisión &amp; Admin</span>
             <span class="hud-tag">Trazabilidad &amp; Forense</span>
         </div>
         <h3 class="mb-0 card-title-main">Bitácora de Auditoría del Sistema</h3>
         <small class="card-subtitle-main">Registro inmutable de creación, derivación, cierre técnico y eventos IAM</small>
     </div>
+
+    <a href="{% url 'exportar_auditoria_csv' %}" class="btn btn-gradient-submit">
+        ↓ Exportar Bitácora CSV
+    </a>
 </div>
 
-<!-- Tabla 1: Trazabilidad Operacional de Incidentes -->
+<!-- Tabla 1: Trazabilidad Operacional de Tiques -->
 <div class="glass-card mb-4">
     <div class="db-toolbar">
         <div class="d-flex align-items-center gap-2 flex-wrap">
-            <span class="hud-tag">Trazabilidad de Tiques</span>
-            <span class="card-subtitle-main small">Mostrando <strong>{{ tickets_traza|length }}</strong> expediente(s) auditados</span>
+            <span class="hud-tag">Ciclo de Vida de Tiques</span>
+            <span class="card-subtitle-main small">Últimos {{ tickets_traza|length }} movimientos registrados en base de datos</span>
         </div>
     </div>
 
@@ -26,49 +30,48 @@
             <thead>
                 <tr>
                     <th style="width: 110px;">Expediente</th>
+                    <th style="width: 155px;">Fecha Ingreso</th>
                     <th>Asunto del Incidente</th>
-                    <th style="width: 150px;">Creado Por</th>
+                    <th style="width: 140px;">Creado Por</th>
                     <th style="width: 195px;">Área Destino</th>
-                    <th style="width: 150px;">Cerrado Por</th>
-                    <th style="width: 145px;">Estado Actual</th>
+                    <th style="width: 130px;">Estado</th>
+                    <th style="width: 155px;">Cerrado Por / Fecha</th>
                 </tr>
             </thead>
             <tbody>
                 {% for t in tickets_traza %}
                 <tr>
                     <td data-label="Expediente" class="fw-bold font-monospace">TCK-{{ t.id|stringformat:"04d" }}</td>
-                    <td data-label="Asunto" class="fw-medium">
-                        {{ t.asunto }}
-                        <div class="card-subtitle-main small font-monospace">{{ t.fecha_creacion|date:"d/m/Y H:i" }}</div>
+                    <td data-label="Fecha Ingreso" class="font-monospace small">{{ t.fecha_creacion|date:"d/m/Y H:i" }}</td>
+                    <td data-label="Asunto" class="fw-medium">{{ t.asunto }}</td>
+                    <td data-label="Creado Por">
+                        <span class="pill-tag">{{ t.creado_por.username|default:"Sistema" }}</span>
                     </td>
-                    <td data-label="Creado Por" class="fw-semibold">{{ t.creado_por.username|default:"Sistema" }}</td>
-                    <td data-label="Área"><span class="pill-tag">{{ t.get_area_destino_display }}</span></td>
-                    <td data-label="Cerrado Por">
-                        {% if t.cerrado_por %}
-                            <span class="fw-semibold">{{ t.cerrado_por.username }}</span>
-                            <div class="card-subtitle-main small font-monospace">{{ t.fecha_cierre|date:"d/m/Y H:i" }}</div>
-                        {% else %}
-                            <span class="card-subtitle-main small">Pendiente</span>
-                        {% endif %}
-                    </td>
+                    <td data-label="Área Destino">{{ t.get_area_destino_display }}</td>
                     <td data-label="Estado">
                         <span class="status-indicator">
-                            {% if t.estado == 'ABIERTO' or t.estado == 'A_RESOLUCION' %}
-                                <span class="status-dot-sm dot-abierto"></span>
+                            {% if t.estado == 'RESUELTO' %}
+                                <span class="status-dot-sm dot-resuelto"></span>
                             {% elif t.estado == 'EN_PROCESO' %}
                                 <span class="status-dot-sm dot-proceso"></span>
-                            {% elif t.estado == 'RESUELTO' %}
-                                <span class="status-dot-sm dot-resuelto"></span>
                             {% else %}
-                                <span class="status-dot-sm dot-cerrado"></span>
+                                <span class="status-dot-sm dot-abierto"></span>
                             {% endif %}
                             {{ t.get_estado_display }}
                         </span>
                     </td>
+                    <td data-label="Cierre" class="small font-monospace">
+                        {% if t.cerrado_por %}
+                            <strong>{{ t.cerrado_por.username }}</strong><br>
+                            <span class="card-subtitle-main">{{ t.fecha_cierre|date:"d/m/Y H:i" }}</span>
+                        {% else %}
+                            <span class="card-subtitle-main">Pendiente</span>
+                        {% endif %}
+                    </td>
                 </tr>
                 {% empty %}
                 <tr>
-                    <td colspan="6" class="text-center py-4 card-subtitle-main">No hay movimientos operacionales registrados.</td>
+                    <td colspan="7" class="text-center py-4 card-subtitle-main">No existen registros de tiques en la bitácora.</td>
                 </tr>
                 {% endfor %}
             </tbody>
@@ -76,12 +79,12 @@
     </div>
 </div>
 
-<!-- Tabla 2: Auditoría de Cambios en Usuarios, Roles y Administración -->
+<!-- Tabla 2: Eventos Administrativos IAM / Django Admin -->
 <div class="glass-card">
     <div class="db-toolbar">
         <div class="d-flex align-items-center gap-2 flex-wrap">
-            <span class="hud-tag">Auditoría IAM / Admin</span>
-            <span class="card-subtitle-main small">Cambios de roles, perfiles y registros internos</span>
+            <span class="hud-tag">Eventos Administrativos (IAM)</span>
+            <span class="card-subtitle-main small">Modificaciones sobre usuarios, roles y configuraciones del sistema</span>
         </div>
     </div>
 
@@ -89,33 +92,33 @@
         <table class="table table-hover db-grid-table align-middle">
             <thead>
                 <tr>
-                    <th style="width: 165px;">Timestamp</th>
-                    <th style="width: 150px;">Usuario Ejecutor</th>
-                    <th style="width: 135px;">Acción</th>
-                    <th style="width: 170px;">Entidad / Módulo</th>
-                    <th>Detalle del Cambio</th>
+                    <th style="width: 165px;">Fecha y Hora</th>
+                    <th style="width: 150px;">Administrador</th>
+                    <th style="width: 130px;">Acción</th>
+                    <th>Objeto Afectado</th>
+                    <th>Detalle de Cambio</th>
                 </tr>
             </thead>
             <tbody>
                 {% for log in logs_admin %}
                 <tr>
-                    <td data-label="Timestamp" class="font-monospace small">{{ log.action_time|date:"d/m/Y H:i:s" }}</td>
-                    <td data-label="Usuario" class="fw-semibold">{{ log.user.username }}</td>
+                    <td data-label="Fecha" class="font-monospace small">{{ log.action_time|date:"d/m/Y H:i:s" }}</td>
+                    <td data-label="Usuario"><span class="pill-tag">{{ log.user.username }}</span></td>
                     <td data-label="Acción">
                         {% if log.is_addition %}
-                            <span class="pill-tag" style="color: var(--accent-secondary);">+ Creación</span>
+                            <span class="hud-tag" style="color: var(--accent-secondary);">Creación</span>
                         {% elif log.is_change %}
-                            <span class="pill-tag" style="color: #f59e0b;">✎ Modificación</span>
+                            <span class="hud-tag" style="color: #f59e0b;">Modificación</span>
                         {% else %}
-                            <span class="pill-tag" style="color: #f43f5e;">✕ Eliminación</span>
+                            <span class="hud-tag" style="color: #ef4444;">Eliminación</span>
                         {% endif %}
                     </td>
-                    <td data-label="Entidad" class="font-monospace small">{{ log.content_type|default:"Sistema" }}</td>
-                    <td data-label="Detalle">{{ log.object_repr }} {% if log.change_message %}<span class="card-subtitle-main small">({{ log.change_message }})</span>{% endif %}</td>
+                    <td data-label="Objeto" class="fw-medium">{{ log.object_repr }}</td>
+                    <td data-label="Detalle" class="small card-subtitle-main">{{ log.get_change_message|default:"Operación ejecutada desde consola administrativa." }}</td>
                 </tr>
                 {% empty %}
                 <tr>
-                    <td colspan="5" class="text-center py-4 card-subtitle-main">Sin eventos administrativos registrados aún.</td>
+                    <td colspan="5" class="text-center py-4 card-subtitle-main">No se han registrado eventos administrativos recientes en LogEntry.</td>
                 </tr>
                 {% endfor %}
             </tbody>
