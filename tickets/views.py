@@ -12,7 +12,7 @@ from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.cache import never_cache
 from django.contrib import messages
 from .models import Ticket, PerfilUsuario
-from .forms import TicketCreacionForm, TicketCierreForm
+from .forms import TicketCreacionForm, TicketCierreForm, TicketEstadoRapidoForm
 
 
 @never_cache
@@ -51,7 +51,7 @@ def logout_view(request):
 def inicio_view(request):
     perfil = getattr(request.user, 'perfil', None)
 
-    if request.user.is_superuser or (perfil and perfil.rol == 'JEFE_MESA'):
+    if request.user.is_superuser or (perfil and perfil.rol in ['JEFE', 'JEFE_MESA']):
         tickets_qs = Ticket.objects.all()
     elif perfil and perfil.rol == 'EJECUTIVO_AREA':
         tickets_qs = Ticket.objects.filter(area_destino=perfil.area)
@@ -79,7 +79,7 @@ def dashboard_view(request):
 
     perfil = request.user.perfil
     
-    if perfil.rol == 'JEFE_MESA':
+    if perfil.rol in ['JEFE', 'JEFE_MESA']:
         tickets = Ticket.objects.all().order_by('-fecha_creacion')
     elif perfil.rol == 'EJECUTIVO_AREA':
         tickets = Ticket.objects.filter(area_destino=perfil.area).order_by('-fecha_creacion')
@@ -94,7 +94,7 @@ def dashboard_view(request):
 def crear_ticket_view(request):
     perfil = getattr(request.user, 'perfil', None)
     
-    if not request.user.is_superuser and (not perfil or perfil.rol not in ['EJECUTIVO_MESA', 'JEFE_MESA']):
+    if not request.user.is_superuser and (not perfil or perfil.rol not in ['EJECUTIVO_MESA', 'JEFE', 'JEFE_MESA']):
         raise PermissionDenied("Su rol no posee autorización para capturar nuevos incidentes.")
         
     if request.method == 'POST':
@@ -118,18 +118,38 @@ def detalle_ticket_view(request, ticket_id):
     ticket = get_object_or_404(Ticket, id=ticket_id)
     perfil = getattr(request.user, 'perfil', None)
     
-    es_jefe = request.user.is_superuser or (perfil and perfil.rol == 'JEFE_MESA')
+    es_jefe = request.user.is_superuser or (perfil and perfil.rol in ['JEFE', 'JEFE_MESA'])
     es_dueno = ticket.creado_por == request.user
     es_su_area = perfil and ticket.area_destino == perfil.area and perfil.rol == 'EJECUTIVO_AREA'
     
     if not (es_jefe or es_dueno or es_su_area):
         raise PermissionDenied("Control de acceso: No tiene autorización para consultar este incidente.")
         
-    form_cierre = None
-    puede_cerrar = es_su_area and ticket.estado in ['ABIERTO', 'A_RESOLUCION']
+    puede_editar_estado = es_jefe or es_su_area
+    puede_cerrar = es_su_area and ticket.estado in ['ABIERTO', 'A_RESOLUCION', 'EN_PROCESO']
+    
+    form_estado = TicketEstadoRapidoForm(instance=ticket) if puede_editar_estado else None
+    form_cierre = TicketCierreForm() if puede_cerrar else None
 
-    if puede_cerrar:
-        if request.method == 'POST':
+    if request.method == 'POST':
+        accion = request.POST.get('accion')
+
+        # Cambio rápido de estado (Jefe de Mesa / Admin y Ejecutivo de Área asignada)
+        if accion == 'cambiar_estado':
+            if not puede_editar_estado:
+                raise PermissionDenied("Su rol no tiene autorización para modificar el estado del incidente.")
+            form_estado = TicketEstadoRapidoForm(request.POST, instance=ticket)
+            if form_estado.is_valid():
+                ticket_actualizado = form_estado.save(commit=False)
+                if ticket_actualizado.estado == 'RESUELTO' and not ticket_actualizado.cerrado_por:
+                    ticket_actualizado.cerrado_por = request.user
+                    ticket_actualizado.fecha_cierre = timezone.now()
+                ticket_actualizado.save()
+                messages.success(request, f'Estado del tique #{ticket.id} actualizado a "{ticket.get_estado_display()}".')
+                return redirect('detalle_ticket', ticket_id=ticket.id)
+
+        # Cierre formal con observación técnica (Ejecutivo de Área)
+        elif puede_cerrar:
             form_cierre = TicketCierreForm(request.POST)
             if form_cierre.is_valid():
                 ticket.estado = form_cierre.cleaned_data['estado']
@@ -139,13 +159,13 @@ def detalle_ticket_view(request, ticket_id):
                 ticket.save()
                 messages.success(request, f'Tique #{ticket.id} cerrado correctamente.')
                 return redirect('dashboard')
-        else:
-            form_cierre = TicketCierreForm()
             
     return render(request, 'tickets/detalle_ticket.html', {
         'ticket': ticket, 
         'form_cierre': form_cierre,
-        'puede_cerrar': puede_cerrar
+        'form_estado': form_estado,
+        'puede_cerrar': puede_cerrar,
+        'puede_editar_estado': puede_editar_estado,
     })
 
 
@@ -153,7 +173,7 @@ def detalle_ticket_view(request, ticket_id):
 @login_required
 def reportes_view(request):
     perfil = getattr(request.user, 'perfil', None)
-    if not request.user.is_superuser and (not perfil or perfil.rol != 'JEFE_MESA'):
+    if not request.user.is_superuser and (not perfil or perfil.rol not in ['JEFE', 'JEFE_MESA']):
         raise PermissionDenied("Acceso restringido: vista reservada para supervisión directiva.")
         
     total_tickets = Ticket.objects.count()
@@ -161,7 +181,6 @@ def reportes_view(request):
     pendientes = Ticket.objects.filter(estado__in=['ABIERTO', 'A_RESOLUCION']).count()
     criticos = Ticket.objects.filter(criticidad__in=['CRITICA', 'ALTA']).count()
 
-    # Desglose operacional por Área Destino
     area_labels = dict(Ticket._meta.get_field('area_destino').choices)
     raw_areas = Ticket.objects.values('area_destino').annotate(
         total=Count('id'),
@@ -215,7 +234,7 @@ def exportar_auditoria_csv(request):
 
     response = HttpResponse(content_type='text/csv; charset=utf-8')
     response['Content-Disposition'] = 'attachment; filename="auditoria_consultenos_desk.csv"'
-    response.write('\ufeff')  # BOM UTF-8 para abrir directo en Excel sin romper tildes
+    response.write('\ufeff')
 
     writer = csv.writer(response, delimiter=';')
     writer.writerow(['Expediente', 'Fecha Creacion', 'Asunto', 'RUT Cliente', 'Area Destino', 'Criticidad', 'Estado', 'Creado Por', 'Cerrado Por', 'Fecha Cierre'])

@@ -1,33 +1,61 @@
 {% extends 'base.html' %}
 
 {% block content %}
+<!-- Encabezado del Expediente con Insignia de Estado Editable según Rol -->
 <div class="d-flex justify-content-between align-items-start align-items-md-center mb-4 flex-wrap gap-3">
     <div>
-        <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
+        <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
             <span class="hud-tag">Expediente #{{ ticket.id }}</span>
             <span class="pill-tag">{{ ticket.get_area_destino_display }}</span>
         </div>
-        <h3 class="mb-0 card-title-main">{{ ticket.asunto }}</h3>
+        <h3 class="mb-0 card-title-main mt-1">{{ ticket.asunto }}</h3>
     </div>
 
+    <!-- Insignia de Estado (Interactiva para Admin/Jefe de Mesa y Ejecutivo de Área asignada) -->
     <div>
-        <span class="status-indicator px-3 py-2 rounded-pill" style="background: var(--card-bg); border: 1px solid var(--border-color);">
-            {% if ticket.estado == 'ABIERTO' or ticket.estado == 'A_RESOLUCION' %}
-                <span class="status-dot-sm dot-abierto"></span>
-            {% elif ticket.estado == 'EN_PROCESO' %}
-                <span class="status-dot-sm dot-proceso"></span>
-            {% elif ticket.estado == 'RESUELTO' %}
-                <span class="status-dot-sm dot-resuelto"></span>
-            {% else %}
-                <span class="status-dot-sm dot-cerrado"></span>
-            {% endif %}
-            {{ ticket.get_estado_display }}
-        </span>
+        {% if puede_editar_estado %}
+            <form method="post" class="d-inline-flex align-items-center gap-2 px-3 py-2 rounded-pill" style="background: var(--card-bg); border: 1px solid var(--border-color); box-shadow: var(--shadow-card);" title="Cambiar estado operacional del expediente">
+                {% csrf_token %}
+                <input type="hidden" name="accion" value="cambiar_estado">
+
+                {% if ticket.estado == 'ABIERTO' or ticket.estado == 'A_RESOLUCION' %}
+                    <span class="status-dot-sm dot-abierto"></span>
+                {% elif ticket.estado == 'EN_PROCESO' %}
+                    <span class="status-dot-sm dot-proceso"></span>
+                {% elif ticket.estado == 'RESUELTO' %}
+                    <span class="status-dot-sm dot-resuelto"></span>
+                {% else %}
+                    <span class="status-dot-sm dot-cerrado"></span>
+                {% endif %}
+
+                <select name="estado" onchange="this.form.submit()" aria-label="Estado del expediente" style="background: transparent; border: none; color: var(--text-primary); font-size: 0.85rem; font-weight: 600; cursor: pointer; outline: none; padding-right: 4px;">
+                    {% for value, label in form_estado.fields.estado.choices %}
+                        <option value="{{ value }}" {% if ticket.estado == value %}selected{% endif %} style="background: var(--bg-canvas); color: var(--text-primary);">
+                            {{ label }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </form>
+        {% else %}
+            <span class="status-indicator px-3 py-2 rounded-pill" style="background: var(--card-bg); border: 1px solid var(--border-color);">
+                {% if ticket.estado == 'ABIERTO' or ticket.estado == 'A_RESOLUCION' %}
+                    <span class="status-dot-sm dot-abierto"></span>
+                {% elif ticket.estado == 'EN_PROCESO' %}
+                    <span class="status-dot-sm dot-proceso"></span>
+                {% elif ticket.estado == 'RESUELTO' %}
+                    <span class="status-dot-sm dot-resuelto"></span>
+                {% else %}
+                    <span class="status-dot-sm dot-cerrado"></span>
+                {% endif %}
+                {{ ticket.get_estado_display }}
+            </span>
+        {% endif %}
     </div>
 </div>
 
+<!-- Distribución Modular Bento de 2 Columnas -->
 <div class="row g-4">
-    <!-- COLUMNA IZQUIERDA: Información del Solicitante + Detalle Técnico -->
+    <!-- Columna Izquierda: Solicitante + Descripción -->
     <div class="col-12 col-lg-6 d-flex flex-column gap-4">
         <div class="bento-card">
             <div class="bento-card-header">
@@ -64,7 +92,7 @@
             </div>
         </div>
 
-        <div class="bento-card">
+        <div class="bento-card flex-grow-1">
             <div class="bento-card-header">
                 <div class="bento-title-group">
                     <span class="bento-icon-box">
@@ -84,7 +112,7 @@
         </div>
     </div>
 
-    <!-- COLUMNA DERECHA: Jurisdicción y Trazabilidad + Gestión Operacional -->
+    <!-- Columna Derecha: Jurisdicción + Resolución Técnica -->
     <div class="col-12 col-lg-6 d-flex flex-column gap-4">
         <div class="bento-card">
             <div class="bento-card-header">
@@ -132,21 +160,21 @@
                 <div class="col-6">
                     <div class="bento-field">
                         <span class="bento-label">Fecha de Ingreso</span>
-                        <div class="bento-value">{{ ticket.fecha_creacion|date:"d/m/Y H:i" }}</div>
+                        <div class="bento-value font-monospace">{{ ticket.fecha_creacion|date:"d/m/Y H:i" }}</div>
                     </div>
                 </div>
                 <div class="col-12">
-                    <div class="bento-field pt-2" style="border-top: 1px dashed var(--border-color);">
+                    <div class="bento-field">
                         <span class="bento-label">Acuerdo de Nivel de Servicio (SLA Objetivo)</span>
-                        <div class="bento-value font-monospace" style="color: var(--accent-main);">
+                        <div class="bento-value" style="color: var(--accent-main);">
                             {% if ticket.criticidad == 'CRITICA' %}
-                                Máximo 1 hora (Atención Inmediata)
+                                Máximo 2 horas (Atención Inmediata)
                             {% elif ticket.criticidad == 'ALTA' %}
-                                Máximo 4 horas (Prioridad Operacional)
+                                Máximo 4 horas (Prioridad Alta)
                             {% elif ticket.criticidad == 'MEDIA' %}
                                 Máximo 12 horas (Flujo Estándar)
                             {% else %}
-                                Máximo 24 horas (Requerimiento Programado)
+                                Máximo 24 horas (Planificado)
                             {% endif %}
                         </div>
                     </div>
@@ -154,7 +182,7 @@
             </div>
         </div>
 
-        <div class="bento-card">
+        <div class="bento-card flex-grow-1">
             <div class="bento-card-header">
                 <div class="bento-title-group">
                     <span class="bento-icon-box">
@@ -168,43 +196,45 @@
                 <span class="hud-tag">Gestión</span>
             </div>
 
-            {% if ticket.observacion_cierre %}
-                <div class="bento-field mb-3">
-                    <span class="bento-label">
-                        Resolución emitida {% if ticket.cerrado_por %}por <strong>{{ ticket.cerrado_por.username }}</strong>{% endif %}
-                        {% if ticket.fecha_cierre %}el {{ ticket.fecha_cierre|date:"d/m/Y H:i" }}{% endif %}
-                    </span>
-                    <div class="bento-desc-box">{{ ticket.observacion_cierre }}</div>
+            {% if ticket.estado == 'RESUELTO' or ticket.observacion_cierre %}
+                <div class="bento-field">
+                    <span class="bento-label">Observación de cierre registrada</span>
+                    <div class="bento-desc-box mt-1">{{ ticket.observacion_cierre|default:"Resuelto mediante cambio de estado administrativo." }}</div>
                 </div>
-            {% endif %}
-
-            {% if puede_cerrar and form_cierre %}
-                <form method="post" class="mt-2">
+                {% if ticket.cerrado_por %}
+                    <div class="bento-field mt-3">
+                        <span class="bento-label">Validado y cerrado por</span>
+                        <div class="bento-value font-monospace">
+                            {{ ticket.cerrado_por.username }} · {{ ticket.fecha_cierre|date:"d/m/Y H:i" }}
+                        </div>
+                    </div>
+                {% endif %}
+            {% elif puede_cerrar %}
+                <form method="post" class="glass-card border-0 shadow-none p-0" style="background: transparent !important;">
                     {% csrf_token %}
                     <div class="mb-3">
-                        <label class="form-label-styled">Actualizar Estado del Tique</label>
+                        <label class="bento-label mb-1">Confirmar Estado Final</label>
                         {{ form_cierre.estado }}
                     </div>
                     <div class="mb-3">
-                        <label class="form-label-styled">Observación de Resolución</label>
+                        <label class="bento-label mb-1">Observación Técnica de Cierre</label>
                         {{ form_cierre.observacion_cierre }}
+                        {% if form_cierre.observacion_cierre.errors %}
+                            <div class="error-alert-styled">{{ form_cierre.observacion_cierre.errors|striptags }}</div>
+                        {% endif %}
                     </div>
-                    <div class="d-flex justify-content-end gap-2 pt-2">
-                        <a href="{% url 'dashboard' %}" class="btn btn-soft-cancel">Volver</a>
-                        <button type="submit" class="btn btn-gradient-submit">Cerrar Expediente</button>
-                    </div>
+                    <button type="submit" class="btn btn-gradient-submit w-100">Cerrar y Resolver Expediente</button>
                 </form>
             {% else %}
-                {% if not ticket.observacion_cierre %}
-                    <div class="bento-desc-box mb-3" style="color: var(--text-secondary);">
-                        En espera de atención por parte del <strong>Ejecutivo de Área</strong> asignada (<em>{{ ticket.get_area_destino_display }}</em>). Solo el especialista técnico del área puede emitir y cerrar la resolución operacional.
-                    </div>
-                {% endif %}
-                <div class="d-flex justify-content-end pt-1">
-                    <a href="{% url 'dashboard' %}" class="btn btn-soft-cancel">Volver a la Bandeja</a>
-                </div>
+                <p class="card-subtitle-main small mb-0">
+                    En espera de atención por parte del <strong>Ejecutivo de Área</strong> asignada (<em>{{ ticket.get_area_destino_display }}</em>).
+                </p>
             {% endif %}
         </div>
     </div>
+</div>
+
+<div class="d-flex justify-content-end mt-4">
+    <a href="{% url 'dashboard' %}" class="btn btn-soft-cancel">← Volver a la Bandeja</a>
 </div>
 {% endblock %}

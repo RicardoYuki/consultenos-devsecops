@@ -8,20 +8,21 @@ on:
 
 jobs:
   build-test-security:
+    name: Integración, Seguridad (SAST/SCA) y Pruebas
     runs-on: ubuntu-latest
 
     steps:
       - name: 1. Checkout del repositorio
-        uses: actions/checkout@v6
+        uses: actions/checkout@v4
 
       - name: 2. Configurar entorno Python 3.11
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
       - name: 3. Instalar dependencias y herramientas SAST
         run: |
-          python -m pip install --upgrade pip setuptools>=84.1.0
+          python -m pip install --upgrade pip "setuptools>=84.1.0"
           pip install -r requirements.txt
           pip install bandit pip-audit
 
@@ -39,3 +40,23 @@ jobs:
           DEBUG: 'True'
         run: |
           python manage.py test tickets
+
+  entrega-staging:
+    name: Entrega a Ambiente Staging (Gatekeeper)
+    needs: build-test-security
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 1. Checkout del código aprobado
+        uses: actions/checkout@v4
+
+      - name: 2. Empaquetado de release para Staging
+        run: |
+          mkdir -p dist
+          tar --exclude='./.git' --exclude='./venv' --exclude='./dist' -czf dist/consultenos-desk-staging.tar.gz .
+
+      - name: 3. Publicar artefacto de despliegue
+        uses: actions/upload-artifact@v4
+        with:
+          name: consultenos-desk-staging
+          path: dist/consultenos-desk-staging.tar.gz
