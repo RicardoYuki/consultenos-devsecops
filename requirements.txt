@@ -1,5 +1,4 @@
 Django>=5.0,<6.0
-mysqlclient>=2.2.0
 python-dotenv>=1.0.0
 django-axes>=6.0.0
 bleach>=6.0.0
