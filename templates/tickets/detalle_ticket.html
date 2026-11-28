@@ -1,54 +1,207 @@
 {% extends 'base.html' %}
+
 {% block content %}
-<div class="row justify-content-center">
-    <div class="col-md-8">
-        <div class="card shadow-sm border-0 mb-4">
-            <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
-                <h5 class="mb-0">Expediente Tique #{{ ticket.id }}</h5>
-                <span class="badge bg-primary">{{ ticket.get_estado_display }}</span>
+<div class="d-flex justify-content-between align-items-start align-items-md-center mb-4 flex-wrap gap-3">
+    <div>
+        <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
+            <span class="hud-tag">Expediente #{{ ticket.id }}</span>
+            <span class="pill-tag">{{ ticket.get_area_destino_display }}</span>
+        </div>
+        <h3 class="mb-0 card-title-main">{{ ticket.asunto }}</h3>
+    </div>
+
+    <div>
+        <span class="status-indicator px-3 py-2 rounded-pill" style="background: var(--card-bg); border: 1px solid var(--border-color);">
+            {% if ticket.estado == 'ABIERTO' %}
+                <span class="status-dot-sm dot-abierto"></span>
+            {% elif ticket.estado == 'EN_PROCESO' %}
+                <span class="status-dot-sm dot-proceso"></span>
+            {% elif ticket.estado == 'RESUELTO' %}
+                <span class="status-dot-sm dot-resuelto"></span>
+            {% else %}
+                <span class="status-dot-sm dot-cerrado"></span>
+            {% endif %}
+            {{ ticket.get_estado_display }}
+        </span>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- COLUMNA IZQUIERDA: Información del Solicitante + Detalle Técnico -->
+    <div class="col-12 col-lg-6 d-flex flex-column gap-4">
+        <div class="bento-card">
+            <div class="bento-card-header">
+                <div class="bento-title-group">
+                    <span class="bento-icon-box">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                    </span>
+                    <h5 class="bento-heading">Información del Solicitante</h5>
+                </div>
+                <span class="hud-tag">Cliente</span>
             </div>
-            <div class="card-body">
-                <div class="row mb-3">
-                    <div class="col-md-6"><strong>Cliente:</strong> {{ ticket.nombre_cliente }} ({{ ticket.rut_cliente }})</div>
-                    <div class="col-md-6"><strong>Contacto:</strong> {{ ticket.email_cliente }} | {{ ticket.telefono_cliente }}</div>
-                </div>
-                <div class="mb-3">
-                    <strong>Descripción del Problema:</strong>
-                    <p class="text-muted border p-2 rounded bg-light">{{ ticket.descripcion }}</p>
-                </div>
-                {% if ticket.observacion_cierre %}
-                <div class="alert alert-info">
-                    <strong>Resolución Técnica Aplicada (por {{ ticket.cerrado_por.get_full_name }}):</strong>
-                    <p class="mb-0">{{ ticket.observacion_cierre }}</p>
-                </div>
-                {% endif %}
+
+            <div class="bento-field">
+                <span class="bento-label">Nombre completo</span>
+                <div class="bento-value">{{ ticket.nombre_cliente }}</div>
+            </div>
+
+            <div class="bento-field">
+                <span class="bento-label">RUT verificado (Módulo 11)</span>
+                <div class="bento-value font-monospace">{{ ticket.rut_cliente }}</div>
+            </div>
+
+            <div class="bento-field">
+                <span class="bento-label">Correo electrónico de contacto</span>
+                <div class="bento-value">{{ ticket.email_cliente }}</div>
+            </div>
+
+            <div class="bento-field">
+                <span class="bento-label">Teléfono directo</span>
+                <div class="bento-value font-monospace">{{ ticket.telefono_cliente }}</div>
             </div>
         </div>
 
-        {% if puede_cerrar %}
-        <div class="card shadow-sm border-0 border-top border-warning border-3">
-            <div class="card-header bg-white py-3">
-                <h6 class="mb-0 text-warning">Resolución y Cierre Técnico (HU-04)</h6>
+        <div class="bento-card">
+            <div class="bento-card-header">
+                <div class="bento-title-group">
+                    <span class="bento-icon-box">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                            <line x1="16" y1="13" x2="8" y2="13"></line>
+                            <line x1="16" y1="17" x2="8" y2="17"></line>
+                        </svg>
+                    </span>
+                    <h5 class="bento-heading">Descripción del Requerimiento</h5>
+                </div>
+                <span class="hud-tag">Sanitizado XSS</span>
             </div>
-            <div class="card-body">
-                <form method="post">
-                    {% csrf_token %}
-                    <div class="mb-3">
-                        <label class="form-label">Estado de Cierre</label>
-                        {{ form_cierre.estado }}
+
+            <div class="bento-desc-box">{{ ticket.descripcion }}</div>
+        </div>
+    </div>
+
+    <!-- COLUMNA DERECHA: Jurisdicción y Trazabilidad + Gestión Operacional -->
+    <div class="col-12 col-lg-6 d-flex flex-column gap-4">
+        <div class="bento-card">
+            <div class="bento-card-header">
+                <div class="bento-title-group">
+                    <span class="bento-icon-box">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+                            <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+                        </svg>
+                    </span>
+                    <h5 class="bento-heading">Jurisdicción y Clasificación</h5>
+                </div>
+                <span class="hud-tag">RBAC</span>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-6">
+                    <div class="bento-field">
+                        <span class="bento-label">Identificador Único</span>
+                        <div class="bento-value font-monospace">TCK-{{ ticket.id|stringformat:"04d" }}</div>
                     </div>
-                    <div class="mb-3">
-                        <label class="form-label">Observaciones Técnicas de Cierre (Mínimo 15 caracteres)</label>
-                        {{ form_cierre.observacion_cierre }}
-                        {% if form_cierre.observacion_cierre.errors %}
-                        <div class="text-danger small">{{ form_cierre.observacion_cierre.errors.0 }}</div>
-                        {% endif %}
+                </div>
+                <div class="col-6">
+                    <div class="bento-field">
+                        <span class="bento-label">Nivel de Criticidad</span>
+                        <div class="bento-value">
+                            {% if ticket.criticidad == 'BAJA' %}
+                                <span class="crit-bars crit-baja">▮▯▯▯ Baja</span>
+                            {% elif ticket.criticidad == 'MEDIA' %}
+                                <span class="crit-bars crit-media">▮▮▯▯ Media</span>
+                            {% elif ticket.criticidad == 'ALTA' %}
+                                <span class="crit-bars crit-alta">▮▮▮▯ Alta</span>
+                            {% else %}
+                                <span class="crit-bars crit-critica">▮▮▮▮ Crítica</span>
+                            {% endif %}
+                        </div>
                     </div>
-                    <button type="submit" class="btn btn-warning w-100">Formalizar Cierre Definitivo</button>
-                </form>
+                </div>
+                <div class="col-6">
+                    <div class="bento-field">
+                        <span class="bento-label">Área Técnica Asignada</span>
+                        <div class="bento-value">{{ ticket.get_area_destino_display }}</div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="bento-field">
+                        <span class="bento-label">Fecha de Ingreso</span>
+                        <div class="bento-value">{{ ticket.fecha_creacion|date:"d/m/Y H:i" }}</div>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <div class="bento-field pt-2" style="border-top: 1px dashed var(--border-color);">
+                        <span class="bento-label">Acuerdo de Nivel de Servicio (SLA Objetivo)</span>
+                        <div class="bento-value font-monospace" style="color: var(--accent-main);">
+                            {% if ticket.criticidad == 'CRITICA' %}
+                                Máximo 1 hora (Atención Inmediata)
+                            {% elif ticket.criticidad == 'ALTA' %}
+                                Máximo 4 horas (Prioridad Operacional)
+                            {% elif ticket.criticidad == 'MEDIA' %}
+                                Máximo 12 horas (Flujo Estándar)
+                            {% else %}
+                                Máximo 24 horas (Requerimiento Programado)
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
-        {% endif %}
+
+        <div class="bento-card">
+            <div class="bento-card-header">
+                <div class="bento-title-group">
+                    <span class="bento-icon-box">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="9 11 12 14 22 4"></polyline>
+                            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                        </svg>
+                    </span>
+                    <h5 class="bento-heading">Resolución y Bitácora Técnica</h5>
+                </div>
+                <span class="hud-tag">Gestión</span>
+            </div>
+
+            {% if ticket.observacion_resolucion %}
+                <div class="bento-field mb-3">
+                    <span class="bento-label">Última observación registrada</span>
+                    <div class="bento-desc-box">{{ ticket.observacion_resolucion }}</div>
+                </div>
+            {% endif %}
+
+            {% if form %}
+                <form method="post" class="mt-2">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label-styled">Actualizar Estado del Tique</label>
+                        {{ form.estado }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label-styled">Observación de Resolución</label>
+                        {{ form.observacion_resolucion }}
+                    </div>
+                    <div class="d-flex justify-content-end gap-2 pt-2">
+                        <a href="{% url 'dashboard' %}" class="btn btn-soft-cancel">Volver</a>
+                        <button type="submit" class="btn btn-gradient-submit">Actualizar Expediente</button>
+                    </div>
+                </form>
+            {% else %}
+                {% if not ticket.observacion_resolucion %}
+                    <div class="bento-desc-box mb-3" style="color: var(--text-secondary);">
+                        En espera de atención por parte del <strong>Ejecutivo de Área</strong> asignada (<em>{{ ticket.get_area_destino_display }}</em>). Solo el especialista técnico del área puede emitir y cerrar la resolución operacional.
+                    </div>
+                {% endif %}
+                <div class="d-flex justify-content-end pt-1">
+                    <a href="{% url 'dashboard' %}" class="btn btn-soft-cancel">Volver a la Bandeja</a>
+                </div>
+            {% endif %}
+        </div>
     </div>
 </div>
 {% endblock %}

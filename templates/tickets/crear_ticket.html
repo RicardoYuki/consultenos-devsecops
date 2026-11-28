@@ -1,58 +1,207 @@
 {% extends 'base.html' %}
+
 {% block content %}
 <div class="row justify-content-center">
-    <div class="col-md-8">
-        <div class="card shadow-sm border-0">
-            <div class="card-header bg-white py-3">
-                <h5 class="mb-0">Captura y Derivación de Incidente (HU-02)</h5>
+    <div class="col-lg-9">
+        <div class="glass-card">
+            <div class="glass-card-header d-flex justify-content-between align-items-center">
+                <div>
+                    <h4 class="mb-0 card-title-main">Captura y Derivación de Incidente</h4>
+                    <small class="card-subtitle-main">Configuración de registro operacional y asignación de área</small>
+                </div>
+                <span class="hud-tag">HU-02</span>
             </div>
-            <div class="card-body p-4">
-                <form method="post" novalidate>
-                    {% csrf_token %}
-                    <div class="row g-3">
-                        <div class="col-md-6">
-                            <label class="form-label">RUT del Cliente</label>
-                            {{ form.rut_cliente }}
-                            {% if form.rut_cliente.errors %}<div class="text-danger small">{{ form.rut_cliente.errors.0 }}</div>{% endif %}
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label">Nombre del Cliente</label>
-                            {{ form.nombre_cliente }}
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label">Correo Electrónico</label>
+
+            <form method="post" id="ticketCreateForm" novalidate>
+                {% csrf_token %}
+
+                <div class="wp-form-row">
+                    <div class="wp-form-label-col">
+                        <label class="wp-form-label">RUT del Cliente</label>
+                    </div>
+                    <div class="wp-form-field-col">
+                        {{ form.rut_cliente }}
+                        <span class="wp-help-text">Identificador tributario único del solicitante; validado automáticamente mediante algoritmo Módulo 11.</span>
+                        {% if form.rut_cliente.errors %}
+                            <div class="error-alert-styled">{{ form.rut_cliente.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="wp-form-row">
+                    <div class="wp-form-label-col">
+                        <label class="wp-form-label">Nombre del Cliente</label>
+                    </div>
+                    <div class="wp-form-field-col">
+                        {{ form.nombre_cliente }}
+                        <span class="wp-help-text">Nombre completo del usuario o representante que reporta el requerimiento.</span>
+                        {% if form.nombre_cliente.errors %}
+                            <div class="error-alert-styled">{{ form.nombre_cliente.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="wp-form-row">
+                    <div class="wp-form-label-col">
+                        <label class="wp-form-label">Correo Electrónico</label>
+                    </div>
+                    <div class="wp-form-field-col">
+                        <!-- Campo real oculto de Django -->
+                        <div class="d-none">
                             {{ form.email_cliente }}
-                            {% if form.email_cliente.errors %}<div class="text-danger small">{{ form.email_cliente.errors.0 }}</div>{% endif %}
                         </div>
-                        <div class="col-md-6">
-                            <label class="form-label">Teléfono de Contacto</label>
-                            {{ form.telefono_cliente }}
-                            {% if form.telefono_cliente.errors %}<div class="text-danger small">{{ form.telefono_cliente.errors.0 }}</div>{% endif %}
+
+                        <!-- Interfaz visual dividida: Usuario + Dominio -->
+                        <div class="email-combo-group">
+                            <input type="text" id="emailUserPart" class="email-user-input" placeholder="nombre.apellido" autocomplete="off">
+                            
+                            <select id="emailDomainSelect" class="email-domain-select" aria-label="Seleccionar dominio de correo">
+                                <option value="@gmail.com">@gmail.com</option>
+                                <option value="@hotmail.com">@hotmail.com</option>
+                                <option value="@outlook.com">@outlook.com</option>
+                                <option value="custom">Personalizado (@...)</option>
+                            </select>
+
+                            <input type="text" id="emailCustomDomain" class="email-custom-domain d-none" placeholder="@empresa.cl">
                         </div>
-                        <div class="col-12">
-                            <label class="form-label">Asunto del Requerimiento</label>
-                            {{ form.asunto }}
-                        </div>
-                        <div class="col-12">
-                            <label class="form-label">Descripción Detallada</label>
-                            {{ form.descripcion }}
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label">Nivel de Criticidad</label>
-                            {{ form.criticidad }}
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label">Área de Derivación</label>
-                            {{ form.area_destino }}
-                        </div>
+
+                        <span class="wp-help-text">Dirección de contacto institucional o personal para notificaciones del caso.</span>
+                        {% if form.email_cliente.errors %}
+                            <div class="error-alert-styled">{{ form.email_cliente.errors.0 }}</div>
+                        {% endif %}
                     </div>
-                    <div class="mt-4 d-flex justify-content-end">
-                        <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary me-2">Cancelar</a>
-                        <button type="submit" class="btn btn-success">Guardar y Derivar Tique</button>
+                </div>
+
+                <div class="wp-form-row">
+                    <div class="wp-form-label-col">
+                        <label class="wp-form-label">Teléfono de Contacto</label>
                     </div>
-                </form>
-            </div>
+                    <div class="wp-form-field-col">
+                        {{ form.telefono_cliente }}
+                        <span class="wp-help-text">Número telefónico directo (9 dígitos) para seguimiento operacional rápido.</span>
+                        {% if form.telefono_cliente.errors %}
+                            <div class="error-alert-styled">{{ form.telefono_cliente.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="wp-form-row">
+                    <div class="wp-form-label-col">
+                        <label class="wp-form-label">Asunto del Requerimiento</label>
+                    </div>
+                    <div class="wp-form-field-col">
+                        {{ form.asunto }}
+                        <span class="wp-help-text">Resumen breve y descriptivo del incidente mostrado en la bandeja principal.</span>
+                        {% if form.asunto.errors %}
+                            <div class="error-alert-styled">{{ form.asunto.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="wp-form-row">
+                    <div class="wp-form-label-col">
+                        <label class="wp-form-label">Descripción Detallada</label>
+                    </div>
+                    <div class="wp-form-field-col">
+                        {{ form.descripcion }}
+                        <span class="wp-help-text">Detalle técnico del problema; sanitizado automáticamente contra inyección XSS antes de almacenarse.</span>
+                        {% if form.descripcion.errors %}
+                            <div class="error-alert-styled">{{ form.descripcion.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="wp-form-row">
+                    <div class="wp-form-label-col">
+                        <label class="wp-form-label">Nivel de Criticidad</label>
+                    </div>
+                    <div class="wp-form-field-col">
+                        {{ form.criticidad }}
+                        <span class="wp-help-text">Determina la prioridad de atención y el indicador visual en la tabla de incidentes.</span>
+                        {% if form.criticidad.errors %}
+                            <div class="error-alert-styled">{{ form.criticidad.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="wp-form-row">
+                    <div class="wp-form-label-col">
+                        <label class="wp-form-label">Área de Derivación</label>
+                    </div>
+                    <div class="wp-form-field-col">
+                        {{ form.area_destino }}
+                        <span class="wp-help-text">Unidad técnica responsable de resolver el tique; restringe el acceso mediante control RBAC/IDOR.</span>
+                        {% if form.area_destino.errors %}
+                            <div class="error-alert-styled">{{ form.area_destino.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="p-4 d-flex justify-content-end gap-3" style="background: var(--table-head-bg); border-top: 1px solid var(--border-color);">
+                    <a href="{% url 'dashboard' %}" class="btn btn-soft-cancel">Cancelar</a>
+                    <button type="submit" class="btn btn-gradient-submit">Guardar y Derivar Tique</button>
+                </div>
+            </form>
         </div>
     </div>
 </div>
+
+<script>
+    (function() {
+        const realEmailInput = document.getElementById('id_email_cliente');
+        const userPartInput = document.getElementById('emailUserPart');
+        const domainSelect = document.getElementById('emailDomainSelect');
+        const customDomainInput = document.getElementById('emailCustomDomain');
+
+        if (!realEmailInput) return;
+
+        // Si el formulario recarga con un correo previo (por ejemplo tras un error de validación), lo separa de vuelta
+        if (realEmailInput.value && realEmailInput.value.includes('@')) {
+            const parts = realEmailInput.value.split('@');
+            userPartInput.value = parts[0];
+            const fullDomain = '@' + parts[1];
+            const options = Array.from(domainSelect.options).map(o => o.value);
+
+            if (options.includes(fullDomain)) {
+                domainSelect.value = fullDomain;
+            } else {
+                domainSelect.value = 'custom';
+                customDomainInput.classList.remove('d-none');
+                customDomainInput.value = fullDomain;
+            }
+        }
+
+        function syncEmail() {
+            const user = userPartInput.value.trim().replace(/@.*$/, '');
+            if (!user) {
+                realEmailInput.value = '';
+                return;
+            }
+
+            let domain = domainSelect.value;
+            if (domain === 'custom') {
+                let rawCustom = customDomainInput.value.trim();
+                if (rawCustom && !rawCustom.startsWith('@')) {
+                    rawCustom = '@' + rawCustom;
+                }
+                domain = rawCustom;
+            }
+            realEmailInput.value = user + domain;
+        }
+
+        domainSelect.addEventListener('change', () => {
+            if (domainSelect.value === 'custom') {
+                customDomainInput.classList.remove('d-none');
+                customDomainInput.focus();
+            } else {
+                customDomainInput.classList.add('d-none');
+            }
+            syncEmail();
+        });
+
+        userPartInput.addEventListener('input', syncEmail);
+        customDomainInput.addEventListener('input', syncEmail);
+        document.getElementById('ticketCreateForm').addEventListener('submit', syncEmail);
+    })();
+</script>
 {% endblock %}

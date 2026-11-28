@@ -1,26 +1,321 @@
-{% extends 'base.html' %}
-{% block content %}
-<div class="row justify-content-center">
-    <div class="col-md-5">
-        <div class="card shadow-sm border-0">
-            <div class="card-header bg-primary text-white text-center py-3">
-                <h5 class="mb-0">Inicio de Sesión Seguro</h5>
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>Iniciar Sesión | Consúltenos</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            user-select: none;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            /* Degradado suave verde salvia pastel a durazno cálido */
+            background: linear-gradient(135deg, #d8f3dc 0%, #f6f4eb 50%, #ffedd5 100%);
+            padding: 20px;
+        }
+
+        .login-container {
+            display: flex;
+            width: 100%;
+            max-width: 880px;
+            min-height: 520px;
+            background: #fffdf9;
+            border-radius: 16px;
+            border: 1px solid rgba(116, 168, 134, 0.25);
+            box-shadow: 0 22px 55px rgba(74, 93, 78, 0.14);
+            overflow: hidden;
+        }
+
+        /* PANEL IZQUIERDO: FORMULARIO */
+        .login-left {
+            flex: 1.05;
+            padding: 48px 54px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            background: #fffdf9;
+        }
+
+        .brand-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 34px;
+        }
+
+        .brand-circles {
+            position: relative;
+            width: 30px;
+            height: 20px;
+        }
+
+        .brand-circles span:first-child {
+            position: absolute;
+            left: 0;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #529471;
+        }
+
+        .brand-circles span:last-child {
+            position: absolute;
+            left: 10px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: rgba(244, 162, 97, 0.85);
+        }
+
+        .brand-title-sm {
+            font-size: 0.95rem;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            color: #2d3b32;
+            text-transform: uppercase;
+        }
+
+        .login-heading {
+            font-size: 1.95rem;
+            font-weight: 800;
+            color: #26352c;
+            letter-spacing: 0.5px;
+            margin-bottom: 32px;
+        }
+
+        .input-group-line {
+            margin-bottom: 24px;
+        }
+
+        .input-group-line label {
+            display: block;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            color: #637569;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+
+        .input-group-line input {
+            width: 100%;
+            border: none;
+            border-bottom: 2px solid #d5e0d7;
+            padding: 10px 2px;
+            font-size: 0.96rem;
+            color: #1f2d24;
+            background: transparent;
+            outline: none;
+            transition: border-color 0.25s ease;
+            user-select: text;
+        }
+
+        .input-group-line input:focus {
+            border-bottom-color: #63a375;
+        }
+
+        .input-group-line input::placeholder {
+            color: #b4c2b7;
+        }
+
+        .error-banner {
+            background: #fff1f2;
+            border-left: 3px solid #e11d48;
+            color: #be123c;
+            font-size: 0.80rem;
+            padding: 10px 12px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+
+        .btn-login-pill {
+            margin-top: 10px;
+            width: 180px;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 999px;
+            /* Botón verde salvia suave con toque durazno cálido */
+            background: linear-gradient(90deg, #68a87c 0%, #e8995e 100%);
+            color: #ffffff;
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(104, 168, 124, 0.28);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+        }
+
+        .btn-login-pill:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.03);
+            box-shadow: 0 12px 24px rgba(232, 153, 94, 0.32);
+        }
+
+        /* PANEL DERECHO: ILUSTRACIÓN PASTEL VERDE Y NARANJO CLARO */
+        .login-right {
+            flex: 0.95;
+            position: relative;
+            background: linear-gradient(180deg, #fed7aa 0%, #fde68a 28%, #b7e4c7 68%, #74c69d 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            padding: 30px;
+        }
+
+        .city-bg {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 68%;
+            pointer-events: none;
+        }
+
+        .emblem-wrapper {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .emblem-ring {
+            width: 118px;
+            height: 118px;
+            border-radius: 50%;
+            border: 3px solid rgba(255, 255, 255, 0.92);
+            background: rgba(255, 253, 249, 0.24);
+            backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 28px rgba(64, 145, 108, 0.22);
+            margin-bottom: 16px;
+        }
+
+        .company-title-lg {
+            color: #ffffff;
+            font-size: 1.15rem;
+            font-weight: 800;
+            letter-spacing: 1.8px;
+            text-transform: uppercase;
+            text-shadow: 0 2px 10px rgba(45, 106, 79, 0.35);
+        }
+
+        .company-sub {
+            color: #f8faf9;
+            font-size: 0.76rem;
+            font-weight: 600;
+            letter-spacing: 0.6px;
+            margin-top: 4px;
+            text-shadow: 0 1px 6px rgba(45, 106, 79, 0.30);
+        }
+
+        @media (max-width: 768px) {
+            .login-container {
+                flex-direction: column;
+            }
+            .login-right {
+                min-height: 220px;
+            }
+            .login-left {
+                padding: 36px 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <!-- Lado Izquierdo -->
+        <div class="login-left">
+            <div class="brand-header">
+                <div class="brand-circles">
+                    <span></span>
+                    <span></span>
+                </div>
+                <span class="brand-title-sm">Consúltenos</span>
             </div>
-            <div class="card-body p-4">
-                <form method="post">
-                    {% csrf_token %}
-                    <div class="mb-3">
-                        <label class="form-label">Nombre de Usuario</label>
-                        {{ form.username }}
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Contraseña</label>
-                        {{ form.password }}
-                    </div>
-                    <button type="submit" class="btn btn-primary w-100">Ingresar a la Plataforma</button>
-                </form>
+
+            <h1 class="login-heading">LOGIN</h1>
+
+            {% if form.errors %}
+                <div class="error-banner">
+                    Credenciales incorrectas o cuenta bloqueada temporalmente por seguridad.
+                </div>
+            {% endif %}
+
+            <form method="post" autocomplete="off">
+                {% csrf_token %}
+                <div class="input-group-line">
+                    <label for="id_username">Nombre de Usuario</label>
+                    <input type="text" name="username" id="id_username" placeholder="usuario.operador" required autofocus>
+                </div>
+
+                <div class="input-group-line">
+                    <label for="id_password">Contraseña</label>
+                    <input type="password" name="password" id="id_password" placeholder="••••••••••••" required>
+                </div>
+
+                <button type="submit" class="btn-login-pill">INGRESAR</button>
+            </form>
+        </div>
+
+        <!-- Lado Derecho -->
+        <div class="login-right">
+            <!-- Silueta vectorial de edificios en tonos salvia y terracota pastel -->
+            <svg class="city-bg" viewBox="0 0 400 300" preserveAspectRatio="none">
+                <path d="M0,190 Q60,150 130,185 T280,175 T400,190 L400,300 L0,300 Z" fill="rgba(255, 253, 249, 0.35)" />
+                <rect x="25" y="130" width="55" height="170" fill="#52b788" opacity="0.45" />
+                <rect x="95" y="95" width="65" height="205" fill="#40916c" opacity="0.52" />
+                <rect x="175" y="140" width="50" height="160" fill="#f4a261" opacity="0.42" />
+                <rect x="240" y="80" width="72" height="220" fill="#40916c" opacity="0.58" />
+                <rect x="325" y="120" width="55" height="180" fill="#52b788" opacity="0.48" />
+                <polygon points="150,190 215,170 215,300 150,300" fill="#2d6a4f" opacity="0.55" />
+                <rect x="215" y="182" width="75" height="118" fill="#52b788" opacity="0.62" />
+            </svg>
+
+            <div class="emblem-wrapper">
+                <div class="emblem-ring">
+                    <svg width="62" height="62" viewBox="0 0 64 64" fill="#ffffff">
+                        <rect x="12" y="32" width="11" height="22" rx="1" />
+                        <rect x="26" y="18" width="13" height="36" rx="1" />
+                        <rect x="31" y="12" width="3" height="6" />
+                        <rect x="42" y="26" width="11" height="28" rx="1" />
+                        <path d="M8,54 H56" stroke="#ffffff" stroke-width="3" stroke-linecap="round" />
+                    </svg>
+                </div>
+                <div class="company-title-lg">CONSÚLTENOS</div>
+                <div class="company-sub">Mesa de Ayuda &amp; Gestión Operacional</div>
             </div>
         </div>
     </div>
-</div>
-{% endblock %}
+
+    <script>
+        if (window.history && window.history.pushState) {
+            window.history.pushState(null, "", window.location.href);
+            window.onpopstate = function() {
+                window.history.pushState(null, "", window.location.href);
+            };
+        }
+    </script>
+</body>
+</html>
