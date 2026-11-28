@@ -11,12 +11,15 @@ DEBUG = True
 
 ALLOWED_HOSTS = ['*']
 
+# Soporte para túnel HTTPS de GitHub Codespaces y ejecución local
 CSRF_TRUSTED_ORIGINS = [
     'http://127.0.0.1:8000',
     'http://localhost:8000',
     'https://localhost:8000',
     'https://*.app.github.dev',
 ]
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+USE_X_FORWARDED_HOST = True
 
 # Application definition
 INSTALLED_APPS = [
