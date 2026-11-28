@@ -33,27 +33,24 @@ class SeguridadConsultenosTest(TestCase):
 
     def test_validacion_rut_modulo_11(self):
         """Prueba que el validador acepte RUT válido y rechace dígito verificador falso."""
-        # Caso válido (no debe lanzar excepción)
         validar_rut_chileno('12345678-5')
-        
-        # Caso inválido (debe lanzar ValidationError)
         with self.assertRaises(ValidationError):
             validar_rut_chileno('12345678-9')
 
     def test_proteccion_idor_area_ajena(self):
         """Prueba que un ejecutivo de Facturación reciba HTTP 403 al intentar ver/cerrar un tique de Redes."""
-        self.client.login(username='andrea', password='PasswordSegura123!')
+        self.client.force_login(self.user_facturacion)
         response = self.client.get(reverse('detalle_ticket', args=[self.ticket_redes.id]))
         self.assertEqual(response.status_code, 403)
 
     def test_acceso_autorizado_area_correspondiente(self):
         """Prueba que el ejecutivo de Redes sí pueda acceder al tique de su área."""
-        self.client.login(username='camilo', password='PasswordSegura123!')
+        self.client.force_login(self.user_redes)
         response = self.client.get(reverse('detalle_ticket', args=[self.ticket_redes.id]))
         self.assertEqual(response.status_code, 200)
 
     def test_restriccion_reportes_jefe_mesa(self):
         """Prueba que un ejecutivo regular no pueda acceder a métricas de jefatura."""
-        self.client.login(username='mabel', password='PasswordSegura123!')
+        self.client.force_login(self.user_mesa)
         response = self.client.get(reverse('reportes'))
         self.assertEqual(response.status_code, 403)
