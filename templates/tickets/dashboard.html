@@ -6,7 +6,7 @@
         <h3 class="mb-0 card-title-main">Bandeja de Incidentes Operacionales</h3>
         <small class="card-subtitle-main">Vista filtrada según privilegios RBAC y jurisdicción de área</small>
     </div>
-    {% if user.is_superuser or user.perfil.rol == 'JEFE' or user.perfil.rol == 'JEFE_MESA' or user.perfil.rol == 'MESA' or user.perfil.rol == 'MESA_AYUDA' or user.perfilusuario.rol == 'JEFE' or user.perfilusuario.rol == 'JEFE_MESA' or user.perfilusuario.rol == 'MESA' or user.perfilusuario.rol == 'MESA_AYUDA' %}
+    {% if user.is_superuser or perfil.rol == 'JEFE' or perfil.rol == 'JEFE_MESA' or perfil.rol == 'MESA' or perfil.rol == 'EJECUTIVO_MESA' or user.perfilusuario.rol == 'JEFE' or user.perfilusuario.rol == 'JEFE_MESA' or user.perfilusuario.rol == 'MESA' or user.perfilusuario.rol == 'EJECUTIVO_MESA' %}
         <a href="{% url 'crear_ticket' %}" class="btn btn-gradient-submit">+ Registrar Nuevo Tique</a>
     {% endif %}
 </div>
@@ -14,7 +14,9 @@
 <!-- Tarjetas KPI de Resumen Operacional -->
 <div class="kpi-strip">
     <div class="kpi-mini-card">
-        <span class="kpi-mini-label">Tiques en Bandeja</span>
+        <span class="kpi-mini-label">
+            {% if perfil.rol == 'EJECUTIVO_MESA' %}Mis Tiques Creados{% elif perfil.rol == 'EJECUTIVO_AREA' %}Asignados a mi Área{% else %}Total en Bandeja{% endif %}
+        </span>
         <span class="kpi-mini-value">{{ tickets|length }}</span>
     </div>
     <div class="kpi-mini-card">
@@ -35,18 +37,70 @@
     <div class="db-toolbar">
         <div class="d-flex align-items-center gap-2 flex-wrap">
             <span class="hud-tag">Vista Principal</span>
-            <span class="card-subtitle-main small">Mostrando <strong>{{ tickets|length }}</strong> registro(s) autorizados</span>
+            <span class="card-subtitle-main small" id="tableCountLabel">
+                Mostrando <strong>{{ tickets|length }}</strong> registro(s) autorizados
+            </span>
         </div>
 
-        <!-- Buscador Circular Expansible con Lupa -->
-        <div class="search-pill-wrapper" id="searchPillWrapper" title="Buscar incidente por asunto, RUT o área">
-            <span class="search-pill-icon">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="11" cy="11" r="8"></circle>
-                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                </svg>
-            </span>
-            <input type="text" id="tableSearchInput" class="search-pill-input" placeholder="Buscar asunto, RUT o área..." autocomplete="off">
+        <!-- Controles: Buscador Circular con Lupa + Icono Circular de Filtro Rápido -->
+        <div class="d-flex align-items-center gap-2">
+            <div class="search-pill-wrapper" id="searchPillWrapper" title="Buscar incidente por asunto, RUT o área">
+                <span class="search-pill-icon">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                </span>
+                <input type="text" id="tableSearchInput" class="search-pill-input" placeholder="Buscar asunto, RUT o área..." autocomplete="off">
+            </div>
+
+            <!-- Icono Circular de Filtro Desplegable -->
+            <div class="filter-dropdown-box" id="filterDropdownBox">
+                <button type="button" class="filter-icon-btn" id="filterToggleBtn" title="Filtrado rápido por Área, Criticidad o Estado" aria-label="Filtros rápidos">
+                    <span class="filter-active-dot"></span>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+                    </svg>
+                </button>
+
+                <div class="filter-popover-panel" id="filterPopoverPanel">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="hud-tag">Filtros Rápidos</span>
+                        <button type="button" id="resetFiltersBtn" class="btn btn-link btn-sm p-0 text-decoration-none" style="color: var(--accent-main); font-size: 0.78rem; font-weight: 600;">
+                            Limpiar
+                        </button>
+                    </div>
+
+                    <div>
+                        <label class="bento-label mb-1">Área Destino</label>
+                        <select id="filterArea">
+                            <option value="">Todas las áreas</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="bento-label mb-1">Nivel de Criticidad</label>
+                        <select id="filterCriticidad">
+                            <option value="">Todas las criticidades</option>
+                            <option value="baja">Baja</option>
+                            <option value="media">Media</option>
+                            <option value="alta">Alta</option>
+                            <option value="crítica">Crítica</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="bento-label mb-1">Estado Operacional</label>
+                        <select id="filterEstado">
+                            <option value="">Todos los estados</option>
+                            <option value="resolución">A resolución</option>
+                            <option value="abierto">Abierto</option>
+                            <option value="proceso">En proceso</option>
+                            <option value="resuelto">Resuelto</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -65,7 +119,7 @@
             </thead>
             <tbody>
                 {% for ticket in tickets %}
-                <tr>
+                <tr class="ticket-data-row">
                     <td data-label="# ID" class="fw-bold font-monospace">#{{ ticket.id }}</td>
                     <td data-label="Asunto" class="fw-medium">{{ ticket.asunto }}</td>
                     <td data-label="RUT Cliente" class="font-monospace">{{ ticket.rut_cliente }}</td>
@@ -85,7 +139,7 @@
                     </td>
                     <td data-label="Estado">
                         <span class="status-indicator">
-                            {% if ticket.estado == 'ABIERTO' %}
+                            {% if ticket.estado == 'ABIERTO' or ticket.estado == 'A_RESOLUCION' %}
                                 <span class="status-dot-sm dot-abierto"></span>
                             {% elif ticket.estado == 'EN_PROCESO' %}
                                 <span class="status-dot-sm dot-proceso"></span>
@@ -99,7 +153,7 @@
                     </td>
                     <td data-label="Acción" class="text-center">
                         <a href="{% url 'detalle_ticket' ticket.id %}" class="btn-open-ticket">
-                            <span>Abrir</span>
+                            <span>{% if perfil.rol == 'EJECUTIVO_AREA' and ticket.estado != 'RESUELTO' %}Resolver{% else %}Abrir{% endif %}</span>
                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
                                 <line x1="7" y1="17" x2="17" y2="7"></line>
                                 <polyline points="7 7 17 7 17 17"></polyline>
@@ -108,59 +162,188 @@
                     </td>
                 </tr>
                 {% empty %}
-                <tr>
+                <tr id="emptyServerRow">
                     <td colspan="7" class="text-center py-5 card-subtitle-main">
                         No existen tiques registrados bajo su jurisdicción técnica.
                     </td>
                 </tr>
                 {% endfor %}
+                <tr id="noFilterMatchRow" style="display: none;">
+                    <td colspan="7" class="text-center py-5 card-subtitle-main">
+                        No se encontraron incidentes que coincidan con los filtros seleccionados.
+                    </td>
+                </tr>
             </tbody>
         </table>
+    </div>
+
+    <!-- Barra de Paginación (Máximo 10 registros por página) -->
+    <div class="pagination-bar" id="paginationBar" style="display: none;">
+        <span class="card-subtitle-main small font-monospace" id="paginationInfo">Página 1 de 1</span>
+        <div class="d-flex align-items-center gap-1 flex-wrap" id="paginationControls"></div>
     </div>
 </div>
 
 <script>
     (function() {
+        const ITEMS_PER_PAGE = 10;
+        let currentPage = 1;
+
         const searchWrapper = document.getElementById('searchPillWrapper');
         const searchInput = document.getElementById('tableSearchInput');
+        const filterBox = document.getElementById('filterDropdownBox');
+        const filterToggleBtn = document.getElementById('filterToggleBtn');
+        const filterArea = document.getElementById('filterArea');
+        const filterCrit = document.getElementById('filterCriticidad');
+        const filterEstado = document.getElementById('filterEstado');
+        const resetFiltersBtn = document.getElementById('resetFiltersBtn');
+        const countLabel = document.getElementById('tableCountLabel');
+        const noMatchRow = document.getElementById('noFilterMatchRow');
+        const paginationBar = document.getElementById('paginationBar');
+        const paginationInfo = document.getElementById('paginationInfo');
+        const paginationControls = document.getElementById('paginationControls');
 
-        // Cálculo automático de KPIs sobre los tiques visibles
-        const rowsAll = document.querySelectorAll('#ticketsTable tbody tr');
+        const allRows = Array.from(document.querySelectorAll('#ticketsTable tbody tr.ticket-data-row'));
+
         let abiertos = 0, proceso = 0, resueltos = 0;
-        rowsAll.forEach(r => {
-            if (r.cells.length > 1) {
-                const estadoTxt = r.cells[5].textContent.toLowerCase();
-                if (estadoTxt.includes('abierto') || estadoTxt.includes('resolución')) abiertos++;
-                else if (estadoTxt.includes('proceso')) proceso++;
-                else if (estadoTxt.includes('resuelto')) resueltos++;
-            }
+        const areasSet = new Set();
+
+        allRows.forEach(r => {
+            const areaTxt = r.cells[3].textContent.trim();
+            if (areaTxt) areasSet.add(areaTxt);
+
+            const estadoTxt = r.cells[5].textContent.toLowerCase();
+            if (estadoTxt.includes('abierto') || estadoTxt.includes('resolución')) abiertos++;
+            else if (estadoTxt.includes('proceso')) proceso++;
+            else if (estadoTxt.includes('resuelto')) resueltos++;
         });
+
         document.getElementById('kpiAbiertos').textContent = abiertos;
         document.getElementById('kpiProceso').textContent = proceso;
         document.getElementById('kpiResueltos').textContent = resueltos;
 
-        if (!searchWrapper || !searchInput) return;
-
-        searchWrapper.addEventListener('click', () => {
-            searchInput.focus();
+        areasSet.forEach(area => {
+            const opt = document.createElement('option');
+            opt.value = area.toLowerCase();
+            opt.textContent = area;
+            filterArea.appendChild(opt);
         });
 
-        searchInput.addEventListener('input', function() {
-            const filter = this.value.toLowerCase();
+        filterToggleBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            filterBox.classList.toggle('open');
+        });
 
-            if (this.value.trim().length > 0) {
-                searchWrapper.classList.add('has-text');
-            } else {
-                searchWrapper.classList.remove('has-text');
+        document.addEventListener('click', (e) => {
+            if (!filterBox.contains(e.target)) {
+                filterBox.classList.remove('open');
+            }
+        });
+
+        searchWrapper.addEventListener('click', () => searchInput.focus());
+
+        function updateTableAndPagination() {
+            const textFilter = searchInput.value.toLowerCase().trim();
+            const areaVal = filterArea.value;
+            const critVal = filterCrit.value;
+            const estadoVal = filterEstado.value;
+
+            if (textFilter.length > 0) searchWrapper.classList.add('has-text');
+            else searchWrapper.classList.remove('has-text');
+
+            if (areaVal || critVal || estadoVal) filterToggleBtn.classList.add('has-active-filter');
+            else filterToggleBtn.classList.remove('has-active-filter');
+
+            const matchedRows = allRows.filter(row => {
+                const fullText = row.textContent.toLowerCase();
+                const rowArea = row.cells[3].textContent.toLowerCase();
+                const rowCrit = row.cells[4].textContent.toLowerCase();
+                const rowEstado = row.cells[5].textContent.toLowerCase();
+
+                const okText = !textFilter || fullText.includes(textFilter);
+                const okArea = !areaVal || rowArea.includes(areaVal);
+                const okCrit = !critVal || rowCrit.includes(critVal);
+                const okEstado = !estadoVal || rowEstado.includes(estadoVal);
+
+                return okText && okArea && okCrit && okEstado;
+            });
+
+            const totalMatched = matchedRows.length;
+            const totalPages = Math.max(1, Math.ceil(totalMatched / ITEMS_PER_PAGE));
+            if (currentPage > totalPages) currentPage = totalPages;
+
+            const startIdx = (currentPage - 1) * ITEMS_PER_PAGE;
+            const endIdx = startIdx + ITEMS_PER_PAGE;
+
+            allRows.forEach(r => r.style.display = 'none');
+            matchedRows.slice(startIdx, endIdx).forEach(r => r.style.display = '');
+
+            if (allRows.length > 0) {
+                noMatchRow.style.display = totalMatched === 0 ? '' : 'none';
             }
 
-            const rows = document.querySelectorAll('#ticketsTable tbody tr');
-            rows.forEach(row => {
-                if (row.cells.length > 1) {
-                    row.style.display = row.textContent.toLowerCase().includes(filter) ? '' : 'none';
-                }
-            });
+            if (totalMatched === 0) {
+                countLabel.innerHTML = 'Mostrando <strong>0</strong> registro(s)';
+            } else {
+                const showingFrom = startIdx + 1;
+                const showingTo = Math.min(endIdx, totalMatched);
+                countLabel.innerHTML = `Mostrando <strong>${showingFrom}–${showingTo}</strong> de <strong>${totalMatched}</strong> registro(s)`;
+            }
+
+            renderPaginationControls(totalMatched, totalPages);
+        }
+
+        function renderPaginationControls(totalMatched, totalPages) {
+            if (totalMatched <= ITEMS_PER_PAGE) {
+                paginationBar.style.display = 'none';
+                return;
+            }
+
+            paginationBar.style.display = 'flex';
+            paginationInfo.textContent = `Página ${currentPage} de ${totalPages} (Máx. ${ITEMS_PER_PAGE} por vista)`;
+            paginationControls.innerHTML = '';
+
+            const prevBtn = document.createElement('button');
+            prevBtn.type = 'button';
+            prevBtn.className = 'page-btn-pill';
+            prevBtn.textContent = '‹ Anterior';
+            prevBtn.disabled = currentPage === 1;
+            prevBtn.onclick = () => { currentPage--; updateTableAndPagination(); };
+            paginationControls.appendChild(prevBtn);
+
+            for (let p = 1; p <= totalPages; p++) {
+                const pageBtn = document.createElement('button');
+                pageBtn.type = 'button';
+                pageBtn.className = 'page-btn-pill' + (p === currentPage ? ' active' : '');
+                pageBtn.textContent = p;
+                pageBtn.onclick = () => { currentPage = p; updateTableAndPagination(); };
+                paginationControls.appendChild(pageBtn);
+            }
+
+            const nextBtn = document.createElement('button');
+            nextBtn.type = 'button';
+            nextBtn.className = 'page-btn-pill';
+            nextBtn.textContent = 'Siguiente ›';
+            nextBtn.disabled = currentPage === totalPages;
+            nextBtn.onclick = () => { currentPage++; updateTableAndPagination(); };
+            paginationControls.appendChild(nextBtn);
+        }
+
+        searchInput.addEventListener('input', () => { currentPage = 1; updateTableAndPagination(); });
+        filterArea.addEventListener('change', () => { currentPage = 1; updateTableAndPagination(); });
+        filterCrit.addEventListener('change', () => { currentPage = 1; updateTableAndPagination(); });
+        filterEstado.addEventListener('change', () => { currentPage = 1; updateTableAndPagination(); });
+
+        resetFiltersBtn.addEventListener('click', () => {
+            searchInput.value = '';
+            filterArea.value = '';
+            filterCrit.value = '';
+            filterEstado.value = '';
+            currentPage = 1;
+            updateTableAndPagination();
         });
+
+        updateTableAndPagination();
     })();
 </script>
 {% endblock %}

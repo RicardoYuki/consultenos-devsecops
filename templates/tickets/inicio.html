@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="role-welcome-hero mb-4">
+    <div>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <span class="hud-tag">Bienvenido, {{ user.username }}</span>
+            {% if user.is_superuser or perfil.rol == 'JEFE_MESA' %}
+                <span class="hud-tag" style="color: var(--accent-secondary);">Jefe de Mesa · Supervisión Global</span>
+            {% elif perfil.rol == 'EJECUTIVO_AREA' %}
+                <span class="hud-tag" style="color: var(--accent-main);">Ejecutivo de Área · {{ perfil.get_area_display }}</span>
+            {% else %}
+                <span class="hud-tag" style="color: var(--accent-main);">Ejecutivo de Mesa · Recepción</span>
+            {% endif %}
+        </div>
+
+        <h3 class="role-welcome-title mt-2">Menú Principal de Operaciones</h3>
+        <p class="role-welcome-desc">
+            {% if user.is_superuser or perfil.rol == 'JEFE_MESA' %}
+                Seleccione un módulo operacional o de supervisión. Tiene visibilidad transversal de incidentes, métricas y registros de auditoría.
+            {% elif perfil.rol == 'EJECUTIVO_AREA' %}
+                Acceda a su bandeja técnica especializada para gestionar y cerrar los incidentes asignados a <strong>{{ perfil.get_area_display }}</strong>.
+            {% else %}
+                Inicie la captura de nuevos incidentes con validación de RUT Módulo 11 o supervise el estado de los casos que ha derivado.
+            {% endif %}
+        </p>
+    </div>
+
+    <div class="d-flex gap-3 flex-wrap">
+        <div class="kpi-mini-card py-2 px-3">
+            <span class="kpi-mini-label">Pendientes</span>
+            <span class="kpi-mini-value" style="color: var(--accent-main);">{{ pendientes }}</span>
+        </div>
+        <div class="kpi-mini-card py-2 px-3">
+            <span class="kpi-mini-label">Resueltos</span>
+            <span class="kpi-mini-value" style="color: var(--accent-secondary);">{{ resueltos }}</span>
+        </div>
+    </div>
+</div>
+
+<!-- Tarjetas de Navegación del Menú según Privilegios RBAC -->
+<div class="row g-4">
+    <!-- Módulo 1: Bandeja / Dashboard (Todos los roles) -->
+    <div class="col-12 col-md-6">
+        <div class="bento-card h-100 d-flex flex-column justify-content-between">
+            <div>
+                <div class="bento-card-header">
+                    <div class="bento-title-group">
+                        <span class="bento-icon-box">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="3" width="7" height="7"></rect>
+                                <rect x="14" y="3" width="7" height="7"></rect>
+                                <rect x="14" y="14" width="7" height="7"></rect>
+                                <rect x="3" y="14" width="7" height="7"></rect>
+                            </svg>
+                        </span>
+                        <h5 class="bento-heading">
+                            {% if perfil.rol == 'EJECUTIVO_AREA' %}
+                                Bandeja de Resolución Técnica
+                            {% elif perfil.rol == 'EJECUTIVO_MESA' %}
+                                Mis Incidentes Derivados
+                            {% else %}
+                                Bandeja Global de Incidentes
+                            {% endif %}
+                        </h5>
+                    </div>
+                    <span class="hud-tag">{{ total }} Tique(s)</span>
+                </div>
+                <p class="card-subtitle-main small mb-4">
+                    {% if perfil.rol == 'EJECUTIVO_AREA' %}
+                        Visualice los tiques derivados a <strong>{{ perfil.get_area_display }}</strong>, filtre por criticidad y emita la resolución técnica correspondiente.
+                    {% elif perfil.rol == 'EJECUTIVO_MESA' %}
+                        Consulte el historial y estado actual de los incidentes que usted ha capturado y derivado a las distintas áreas técnicas.
+                    {% else %}
+                        Supervise en tiempo real todos los tiques registrados en el sistema con búsqueda inteligente, filtros rápidos y paginación.
+                    {% endif %}
+                </p>
+            </div>
+            <div>
+                <a href="{% url 'dashboard' %}" class="btn btn-gradient-submit w-100">Abrir Bandeja de Tiques →</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Módulo 2: Registrar Nuevo Tique (Solo Jefe de Mesa y Ejecutivo de Mesa) -->
+    {% if user.is_superuser or perfil.rol == 'JEFE_MESA' or perfil.rol == 'EJECUTIVO_MESA' %}
+    <div class="col-12 col-md-6">
+        <div class="bento-card h-100 d-flex flex-column justify-content-between">
+            <div>
+                <div class="bento-card-header">
+                    <div class="bento-title-group">
+                        <span class="bento-icon-box">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="12" y1="5" x2="12" y2="19"></line>
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                            </svg>
+                        </span>
+                        <h5 class="bento-heading">Registrar Nuevo Incidente</h5>
+                    </div>
+                    <span class="hud-tag">Módulo 11 · XSS</span>
+                </div>
+                <p class="card-subtitle-main small mb-4">
+                    Formulario seguro de ingreso de solicitudes. Valida dígito verificador de RUT chileno, teléfono móvil, correo y deriva al área especialista.
+                </p>
+            </div>
+            <div>
+                <a href="{% url 'crear_ticket' %}" class="btn btn-quick-pill w-100 justify-content-center py-2">+ Capturar Nuevo Tique</a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Módulo 3: Métricas Gerenciales (Solo Jefe de Mesa / Administrador) -->
+    {% if user.is_superuser or perfil.rol == 'JEFE_MESA' %}
+    <div class="col-12 col-md-6">
+        <div class="bento-card h-100 d-flex flex-column justify-content-between">
+            <div>
+                <div class="bento-card-header">
+                    <div class="bento-title-group">
+                        <span class="bento-icon-box">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="18" y1="20" x2="18" y2="10"></line>
+                                <line x1="12" y1="20" x2="12" y2="4"></line>
+                                <line x1="6" y1="20" x2="6" y2="14"></line>
+                            </svg>
+                        </span>
+                        <h5 class="bento-heading">Métricas e Indicadores SLA</h5>
+                    </div>
+                    <span class="hud-tag">Supervisión</span>
+                </div>
+                <p class="card-subtitle-main small mb-4">
+                    Tablero ejecutivo con tasa de resolución operacional, volumen histórico de atención y estado consolidado de carga pendiente.
+                </p>
+            </div>
+            <div>
+                <a href="{% url 'reportes' %}" class="btn btn-quick-pill w-100 justify-content-center py-2">Consultar Métricas</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Módulo 4: Auditoría Forense (Solo Jefe de Mesa / Administrador) -->
+    <div class="col-12 col-md-6">
+        <div class="bento-card h-100 d-flex flex-column justify-content-between">
+            <div>
+                <div class="bento-card-header">
+                    <div class="bento-title-group">
+                        <span class="bento-icon-box">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                            </svg>
+                        </span>
+                        <h5 class="bento-heading">Bitácora de Auditoría</h5>
+                    </div>
+                    <span class="hud-tag">Ley 21.459</span>
+                </div>
+                <p class="card-subtitle-main small mb-4">
+                    Registro inmutable de trazabilidad: quién creó cada expediente, área asignada, quién ejecutó el cierre y cambios administrativos IAM.
+                </p>
+            </div>
+            <div>
+                <a href="{% url 'auditoria' %}" class="btn btn-quick-pill w-100 justify-content-center py-2">Revisar Auditoría</a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

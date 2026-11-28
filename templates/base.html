@@ -13,7 +13,7 @@
     <link rel="stylesheet" href="{% static 'css/themes.css' %}">
     <script>
         (function() {
-            const savedTheme = localStorage.getItem('consultenos-theme') || 'cyber';
+            const savedTheme = localStorage.getItem('consultenos-theme') || 'midsommar';
             document.documentElement.setAttribute('data-app-theme', savedTheme);
         })();
     </script>
@@ -21,9 +21,9 @@
 <body class="d-flex flex-column min-vh-100">
     <nav class="navbar navbar-expand-lg navbar-custom py-3 sticky-top">
         <div class="container">
-            <div class="d-flex align-items-center">
-                {% if user.is_authenticated and request.resolver_match.url_name != 'dashboard' %}
-                    <a href="{% url 'dashboard' %}" class="nav-back-btn" title="Volver a la bandeja principal" aria-label="Volver atrás">
+            <div class="d-flex align-items-center gap-2">
+                {% if user.is_authenticated and request.resolver_match.url_name != 'inicio' %}
+                    <a href="{% url 'inicio' %}" class="nav-back-btn m-0" title="Volver al Menú de Inicio" aria-label="Volver al Menú">
                         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
                             <line x1="19" y1="12" x2="5" y2="12"></line>
                             <polyline points="12 19 5 12 12 5"></polyline>
@@ -31,13 +31,19 @@
                     </a>
                 {% endif %}
 
-                <a class="navbar-brand brand-logo d-flex align-items-center m-0" href="{% url 'dashboard' %}">
+                <a class="navbar-brand brand-logo d-flex align-items-center m-0" href="{% if user.is_authenticated %}{% url 'inicio' %}{% else %}{% url 'login' %}{% endif %}">
                     <span class="status-dot"></span> Consúltenos <span class="ms-2 fw-normal brand-accent">| Desk</span>
                 </a>
+
+                {% if user.is_authenticated %}
+                    <a href="{% url 'inicio' %}" class="btn btn-sm btn-theme-outline px-3 ms-2">Menú</a>
+                {% endif %}
             </div>
 
             <div class="d-flex align-items-center gap-2 gap-md-3 flex-wrap">
                 {% if user.is_authenticated %}
+                    <a href="{% url 'dashboard' %}" class="btn btn-sm btn-theme-outline px-3">Bandeja</a>
+
                     {% if user.is_superuser or user.perfil.rol == 'JEFE' or user.perfil.rol == 'JEFE_MESA' or user.perfilusuario.rol == 'JEFE' or user.perfilusuario.rol == 'JEFE_MESA' %}
                         <a href="{% url 'reportes' %}" class="btn btn-sm btn-theme-outline px-3">Métricas</a>
                         <a href="{% url 'auditoria' %}" class="btn btn-sm btn-theme-outline px-3">Auditoría</a>
@@ -60,7 +66,7 @@
                 <div class="theme-dropdown-container" id="themeDropdown">
                     <button type="button" class="theme-pill-trigger" id="themeTriggerBtn" title="Cambiar tema visual" aria-label="Seleccionar tema visual">
                         <span class="theme-color-dot"></span>
-                        <span class="theme-pill-label" id="currentThemeLabel">Cyber SOC</span>
+                        <span class="theme-pill-label" id="currentThemeLabel">Midsommar</span>
                         <svg class="theme-pill-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                             <polyline points="6 9 12 15 18 9"></polyline>
                         </svg>
@@ -170,7 +176,7 @@
                 });
             }
 
-            const savedTheme = localStorage.getItem('consultenos-theme') || 'cyber';
+            const savedTheme = localStorage.getItem('consultenos-theme') || 'midsommar';
             applyTheme(savedTheme);
 
             triggerBtn.addEventListener('click', (e) => {
@@ -190,9 +196,15 @@
                     dropdown.classList.remove('open');
                 }
             });
+
+            const logoutForm = document.getElementById('logoutForm');
+            if (logoutForm) {
+                logoutForm.addEventListener('submit', () => {
+                    localStorage.setItem('consultenos-theme', 'midsommar');
+                });
+            }
         })();
 
-        // Auto-ocultar notificaciones flotantes después de 5 segundos
         document.querySelectorAll('.toast-floating-card').forEach(toast => {
             setTimeout(() => {
                 toast.style.opacity = '0';

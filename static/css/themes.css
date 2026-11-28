@@ -1,8 +1,8 @@
 /* =========================================================
-   VARIABLES POR TEMA (4 ESTILOS INTERCAMBIABLES)
+   VARIABLES POR TEMA (6 ESTILOS INTERCAMBIABLES: 3 OSCUROS + 3 CLAROS)
    ========================================================= */
 
-/* 1. CYBER SOC (Por defecto) */
+/* 1. CYBER SOC (Oscuro: Cian y Esmeralda) */
 :root,
 [data-app-theme="cyber"] {
     --bs-body-color: #f1f5f9;
@@ -11,12 +11,12 @@
         radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.09) 0%, transparent 45%),
         radial-gradient(circle at 85% 85%, rgba(16, 185, 129, 0.08) 0%, transparent 45%);
     --bg-grid: rgba(56, 189, 248, 0.035);
-    --nav-bg: rgba(7, 11, 20, 0.85);
-    --card-bg: rgba(15, 23, 42, 0.82);
+    --nav-bg: rgba(7, 11, 20, 0.88);
+    --card-bg: rgba(15, 23, 42, 0.86);
     --card-header-bg: linear-gradient(90deg, rgba(56, 189, 248, 0.14) 0%, rgba(16, 185, 129, 0.06) 100%);
     --table-head-bg: rgba(30, 41, 59, 0.85);
     --table-row-hover: rgba(56, 189, 248, 0.08);
-    --input-bg: rgba(7, 11, 20, 0.88);
+    --input-bg: rgba(7, 11, 20, 0.90);
     --border-color: rgba(56, 189, 248, 0.28);
     --input-border: rgba(148, 163, 184, 0.25);
     --text-primary: #f8fafc;
@@ -30,7 +30,61 @@
     --shadow-card: 0 20px 50px rgba(0, 0, 0, 0.65);
 }
 
-/* 2. MIDSOMMAR (Lino soleado, trigo dorado, pradera y flores silvestres) */
+/* 2. OBSIDIAN CRIMSON (Oscuro Red Team: Carbón profundo, Carmesí y Ámbar) */
+[data-app-theme="obsidian"] {
+    --bs-body-color: #f4f4f5;
+    --bg-canvas: #09090b;
+    --bg-gradient: 
+        radial-gradient(circle at 14% 16%, rgba(244, 63, 94, 0.11) 0%, transparent 46%),
+        radial-gradient(circle at 86% 84%, rgba(245, 158, 11, 0.09) 0%, transparent 46%);
+    --bg-grid: rgba(244, 63, 94, 0.038);
+    --nav-bg: rgba(9, 9, 11, 0.88);
+    --card-bg: rgba(24, 24, 27, 0.88);
+    --card-header-bg: linear-gradient(90deg, rgba(244, 63, 94, 0.16) 0%, rgba(245, 158, 11, 0.08) 100%);
+    --table-head-bg: rgba(39, 39, 42, 0.88);
+    --table-row-hover: rgba(244, 63, 94, 0.09);
+    --input-bg: rgba(9, 9, 11, 0.92);
+    --border-color: rgba(244, 63, 94, 0.30);
+    --input-border: rgba(161, 161, 170, 0.25);
+    --text-primary: #fafafa;
+    --text-secondary: #a1a1aa;
+    --accent-main: #fb7185;
+    --accent-secondary: #f59e0b;
+    --btn-submit-bg: linear-gradient(135deg, #e11d48 0%, #f59e0b 100%);
+    --btn-submit-text: #ffffff;
+    --btn-shadow: rgba(225, 29, 72, 0.35);
+    --badge-bg: rgba(244, 63, 94, 0.14);
+    --shadow-card: 0 20px 50px rgba(0, 0, 0, 0.72);
+}
+
+/* 3. NEBULA DUSK (Oscuro Nocturno: Índigo abisal, Violeta eléctrico y Magenta) */
+[data-app-theme="nebula"] {
+    --bs-body-color: #eef2ff;
+    --bg-canvas: #0b091a;
+    --bg-gradient: 
+        radial-gradient(circle at 16% 14%, rgba(139, 92, 246, 0.14) 0%, transparent 46%),
+        radial-gradient(circle at 84% 86%, rgba(236, 72, 153, 0.10) 0%, transparent 46%);
+    --bg-grid: rgba(167, 139, 250, 0.04);
+    --nav-bg: rgba(11, 9, 26, 0.88);
+    --card-bg: rgba(23, 19, 48, 0.88);
+    --card-header-bg: linear-gradient(90deg, rgba(139, 92, 246, 0.18) 0%, rgba(236, 72, 153, 0.08) 100%);
+    --table-head-bg: rgba(36, 30, 72, 0.88);
+    --table-row-hover: rgba(139, 92, 246, 0.10);
+    --input-bg: rgba(11, 9, 26, 0.92);
+    --border-color: rgba(167, 139, 250, 0.30);
+    --input-border: rgba(165, 180, 252, 0.24);
+    --text-primary: #f5f3ff;
+    --text-secondary: #a5b4fc;
+    --accent-main: #a78bfa;
+    --accent-secondary: #34d399;
+    --btn-submit-bg: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%);
+    --btn-submit-text: #ffffff;
+    --btn-shadow: rgba(139, 92, 246, 0.38);
+    --badge-bg: rgba(139, 92, 246, 0.15);
+    --shadow-card: 0 20px 50px rgba(4, 2, 18, 0.75);
+}
+
+/* 4. MIDSOMMAR (Claro Predeterminado: Lino soleado, trigo dorado y pradera) */
 [data-app-theme="midsommar"] {
     --bs-body-color: #2f2c23;
     --bg-canvas: #faf6eb;
@@ -40,8 +94,8 @@
         radial-gradient(circle at 82% 88%, rgba(244, 114, 182, 0.20) 0%, transparent 46%),
         radial-gradient(circle at 20% 85%, rgba(132, 204, 22, 0.20) 0%, transparent 46%);
     --bg-grid: rgba(180, 145, 70, 0.05);
-    --nav-bg: rgba(253, 250, 240, 0.88);
-    --card-bg: rgba(255, 253, 247, 0.92);
+    --nav-bg: rgba(253, 250, 240, 0.90);
+    --card-bg: rgba(255, 253, 247, 0.94);
     --card-header-bg: linear-gradient(90deg, rgba(253, 224, 71, 0.35) 0%, rgba(187, 247, 208, 0.30) 50%, rgba(251, 207, 232, 0.30) 100%);
     --table-head-bg: rgba(243, 235, 210, 0.85);
     --table-row-hover: rgba(250, 204, 21, 0.14);
@@ -59,7 +113,7 @@
     --shadow-card: 0 18px 42px rgba(146, 118, 54, 0.10);
 }
 
-/* 3. SAKURA AURA (Estético claro: crema, rosa pastel y lavanda suave) */
+/* 5. SAKURA AURA (Claro: crema, rosa pastel y lavanda suave) */
 [data-app-theme="sakura"] {
     --bs-body-color: #3b2f3f;
     --bg-canvas: #fdf8fa;
@@ -67,8 +121,8 @@
         radial-gradient(circle at 12% 15%, rgba(251, 207, 232, 0.55) 0%, transparent 45%),
         radial-gradient(circle at 88% 85%, rgba(221, 214, 254, 0.55) 0%, transparent 45%);
     --bg-grid: rgba(236, 72, 153, 0.035);
-    --nav-bg: rgba(255, 255, 255, 0.85);
-    --card-bg: rgba(255, 255, 255, 0.90);
+    --nav-bg: rgba(255, 255, 255, 0.90);
+    --card-bg: rgba(255, 255, 255, 0.94);
     --card-header-bg: linear-gradient(90deg, rgba(251, 207, 232, 0.45) 0%, rgba(233, 213, 255, 0.35) 100%);
     --table-head-bg: rgba(252, 231, 243, 0.75);
     --table-row-hover: rgba(244, 114, 182, 0.08);
@@ -86,7 +140,7 @@
     --shadow-card: 0 16px 40px rgba(190, 24, 93, 0.08);
 }
 
-/* 4. MATCHA GLASS (Estético claro: salvia, marfil y bosque suave) */
+/* 6. MATCHA GLASS (Claro: salvia, marfil y bosque suave) */
 [data-app-theme="matcha"] {
     --bs-body-color: #24332a;
     --bg-canvas: #f4f7f4;
@@ -94,8 +148,8 @@
         radial-gradient(circle at 15% 15%, rgba(167, 243, 208, 0.45) 0%, transparent 45%),
         radial-gradient(circle at 85% 85%, rgba(217, 249, 157, 0.45) 0%, transparent 45%);
     --bg-grid: rgba(16, 185, 129, 0.035);
-    --nav-bg: rgba(255, 255, 255, 0.85);
-    --card-bg: rgba(255, 255, 255, 0.90);
+    --nav-bg: rgba(255, 255, 255, 0.90);
+    --card-bg: rgba(255, 255, 255, 0.94);
     --card-header-bg: linear-gradient(90deg, rgba(167, 243, 208, 0.40) 0%, rgba(236, 252, 203, 0.45) 100%);
     --table-head-bg: rgba(209, 250, 229, 0.65);
     --table-row-hover: rgba(16, 185, 129, 0.08);
@@ -185,26 +239,92 @@ body {
 }
 
 /* =========================================================
-   CONTROLES EXPANSIBLES EN NAVBAR (TEMA Y CERRAR SESIÓN)
+   BANNER DE BIENVENIDA Y ACCESOS RÁPIDOS POR ROL (RBAC HERO)
    ========================================================= */
+.role-welcome-hero {
+    background: var(--card-header-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 18px;
+    padding: 1.45rem 1.75rem;
+    margin-bottom: 1.5rem;
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.25rem;
+}
 
-/* 1. Selector de Tema Circular Expansible */
-.theme-pill-wrapper {
+.role-welcome-title {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0.35rem 0 0.25rem;
+}
+
+.role-welcome-desc {
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+    margin: 0;
+    max-width: 640px;
+}
+
+.role-quick-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    align-items: center;
+}
+
+.btn-quick-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 0.55rem 1.1rem;
+    border-radius: 11px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    text-decoration: none;
+    background: var(--card-bg);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    transition: all 0.22s ease;
+}
+
+.btn-quick-pill:hover {
+    border-color: var(--accent-main);
+    color: var(--accent-main);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px var(--badge-bg);
+}
+
+/* =========================================================
+   SELECTOR DE TEMA PERSONALIZADO CON BOLITAS DE COLORES
+   ========================================================= */
+.theme-dropdown-container {
     position: relative;
+    display: inline-block;
+}
+
+.theme-pill-trigger {
     display: inline-flex;
     align-items: center;
     height: 36px;
     width: 36px;
+    padding: 0;
     border-radius: 999px;
     background-color: var(--input-bg);
     border: 1px solid var(--border-color);
+    color: var(--text-primary);
     overflow: hidden;
-    transition: width 0.25s cubic-bezier(0.25, 1, 0.5, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+    white-space: nowrap;
     cursor: pointer;
+    transition: width 0.26s cubic-bezier(0.25, 1, 0.5, 1), box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
-.theme-pill-wrapper:hover {
-    width: 172px;
+.theme-dropdown-container:hover .theme-pill-trigger,
+.theme-dropdown-container.open .theme-pill-trigger {
+    width: 192px;
     border-color: var(--accent-main);
     box-shadow: 0 0 14px var(--badge-bg);
 }
@@ -221,52 +341,114 @@ body {
     pointer-events: none;
 }
 
-.theme-pill-wrapper:hover .theme-color-dot {
-    transform: scale(0.92);
-}
-
-.theme-pill-select {
-    appearance: none;
-    -webkit-appearance: none;
-    background: transparent;
-    border: none;
-    color: var(--text-primary);
+.theme-pill-label {
     font-size: 0.82rem;
     font-weight: 600;
-    padding: 0 26px 0 10px;
-    width: 100%;
-    height: 100%;
+    padding: 0 8px 0 10px;
+    flex: 1;
+    text-align: left;
     opacity: 0;
-    cursor: pointer;
-    outline: none;
     transition: opacity 0.18s ease;
 }
 
-.theme-pill-wrapper:hover .theme-pill-select {
+.theme-dropdown-container:hover .theme-pill-label,
+.theme-dropdown-container.open .theme-pill-label {
     opacity: 1;
-}
-
-.theme-pill-select option {
-    background-color: var(--bg-canvas);
-    color: var(--text-primary);
 }
 
 .theme-pill-arrow {
-    position: absolute;
-    right: 10px;
     width: 13px;
     height: 13px;
+    margin-right: 11px;
     color: var(--text-secondary);
     opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.18s ease;
+    transition: opacity 0.18s ease, transform 0.2s ease;
 }
 
-.theme-pill-wrapper:hover .theme-pill-arrow {
+.theme-dropdown-container:hover .theme-pill-arrow,
+.theme-dropdown-container.open .theme-pill-arrow {
     opacity: 1;
 }
 
-/* 2. Botón Cerrar Sesión Circular Expansible */
+.theme-dropdown-container.open .theme-pill-arrow {
+    transform: rotate(180deg);
+}
+
+.theme-menu-list {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    min-width: 205px;
+    background: var(--card-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 6px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+    display: none;
+    flex-direction: column;
+    gap: 3px;
+    z-index: 1090;
+}
+
+.theme-dropdown-container.open .theme-menu-list {
+    display: flex;
+    animation: toastSlideIn 0.2s ease forwards;
+}
+
+.theme-menu-section {
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: var(--text-secondary);
+    padding: 5px 10px 2px;
+    user-select: none;
+}
+
+.theme-option-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: var(--text-primary);
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 7px 10px;
+    border-radius: 9px;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.theme-option-btn:hover,
+.theme-option-btn.active {
+    background: var(--badge-bg);
+    color: var(--accent-main);
+}
+
+.swatch-dot {
+    width: 15px;
+    height: 15px;
+    min-width: 15px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+
+.swatch-cyber { background: linear-gradient(135deg, #0ea5e9 0%, #10b981 100%); }
+.swatch-obsidian { background: linear-gradient(135deg, #e11d48 0%, #f59e0b 100%); }
+.swatch-nebula { background: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%); }
+.swatch-midsommar { background: linear-gradient(135deg, #eab308 0%, #65a30d 100%); }
+.swatch-sakura { background: linear-gradient(135deg, #f472b6 0%, #a855f7 100%); }
+.swatch-matcha { background: linear-gradient(135deg, #10b981 0%, #65a30d 100%); }
+
+/* =========================================================
+   BOTÓN CERRAR SESIÓN CIRCULAR EXPANSIBLE
+   ========================================================= */
 .logout-pill-btn {
     display: inline-flex;
     align-items: center;
@@ -362,7 +544,7 @@ body {
 }
 
 /* =========================================================
-   TARJETAS KPI RESUMEN, ALERTAS Y PIE DE PÁGINA NORMATIVO
+   TARJETAS KPI RESUMEN, TOASTS FLOTANTES Y FOOTER NORMATIVO
    ========================================================= */
 .kpi-strip {
     display: grid;
@@ -399,20 +581,99 @@ body {
     line-height: 1.2;
 }
 
-.toast-alert-bar {
-    background: var(--card-bg);
-    border: 1px solid var(--accent-secondary);
-    border-left: 4px solid var(--accent-secondary);
-    color: var(--text-primary);
-    border-radius: 12px;
-    padding: 0.85rem 1.25rem;
-    margin-bottom: 1.5rem;
-    box-shadow: var(--shadow-card);
+.toast-corner-stack {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 1080;
     display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 370px;
+    width: calc(100vw - 32px);
+    pointer-events: none;
+}
+
+.toast-floating-card {
+    pointer-events: auto;
+    background: var(--card-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border-color);
+    border-left: 4px solid var(--accent-secondary);
+    border-radius: 14px;
+    padding: 0.9rem 1.1rem;
+    box-shadow: 0 14px 35px rgba(0, 0, 0, 0.25);
+    color: var(--text-primary);
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    animation: toastSlideIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.toast-floating-card.toast-error {
+    border-left-color: #f43f5e;
+}
+
+.toast-floating-icon {
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    border-radius: 8px;
+    background: var(--badge-bg);
+    color: var(--accent-secondary);
+    display: inline-flex;
     align-items: center;
-    justify-content: space-between;
-    font-size: 0.9rem;
+    justify-content: center;
+    margin-top: 1px;
+}
+
+.toast-floating-card.toast-error .toast-floating-icon {
+    background: rgba(244, 63, 94, 0.14);
+    color: #f43f5e;
+}
+
+.toast-floating-body {
+    flex: 1;
+    font-size: 0.86rem;
+    line-height: 1.45;
     font-weight: 500;
+}
+
+.toast-floating-title {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--text-secondary);
+    margin-bottom: 2px;
+}
+
+.toast-close-x {
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    font-size: 1.1rem;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 2px;
+}
+
+.toast-close-x:hover {
+    color: var(--text-primary);
+}
+
+@keyframes toastSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
 }
 
 .app-footer {
@@ -436,8 +697,18 @@ body {
     border-radius: 18px !important;
     box-shadow: var(--shadow-card) !important;
     color: var(--text-primary) !important;
-    overflow: hidden;
+    overflow: visible;
     transition: all 0.35s ease;
+}
+
+.glass-card .db-toolbar {
+    border-top-left-radius: 17px;
+    border-top-right-radius: 17px;
+}
+
+.glass-card .pagination-bar {
+    border-bottom-left-radius: 17px;
+    border-bottom-right-radius: 17px;
 }
 
 .glass-card-header,
@@ -446,6 +717,8 @@ body {
     border-bottom: 1px solid var(--border-color) !important;
     color: var(--text-primary) !important;
     padding: 1.25rem 1.75rem;
+    border-top-left-radius: 17px;
+    border-top-right-radius: 17px;
 }
 
 .table {
@@ -698,7 +971,7 @@ body {
 .crit-critica { color: #ef4444; }
 
 /* =========================================================
-   BUSCADOR CIRCULAR EXPANSIBLE CON LUPA (TABLA)
+   BUSCADOR CIRCULAR EXPANSIBLE CON LUPA + BOTÓN FILTRO RÁPIDO
    ========================================================= */
 .search-pill-wrapper {
     position: relative;
@@ -717,7 +990,7 @@ body {
 .search-pill-wrapper:hover,
 .search-pill-wrapper:focus-within,
 .search-pill-wrapper.has-text {
-    width: 265px;
+    width: 255px;
     border-color: var(--accent-main);
     box-shadow: 0 0 12px var(--badge-bg);
     cursor: text;
@@ -757,6 +1030,129 @@ body {
 .search-pill-input::placeholder {
     color: var(--text-secondary);
     opacity: 0.85;
+}
+
+.filter-dropdown-box {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+}
+
+.filter-icon-btn {
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    background-color: var(--input-bg) !important;
+    border: 1px solid var(--border-color) !important;
+    color: var(--accent-main) !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.22s ease;
+    position: relative;
+}
+
+.filter-icon-btn:hover,
+.filter-dropdown-box.open .filter-icon-btn,
+.filter-icon-btn.has-active-filter {
+    border-color: var(--accent-main) !important;
+    background-color: var(--badge-bg) !important;
+    box-shadow: 0 0 12px var(--badge-bg);
+}
+
+.filter-active-dot {
+    position: absolute;
+    top: 1px;
+    right: 1px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--accent-secondary);
+    display: none;
+}
+
+.filter-icon-btn.has-active-filter .filter-active-dot {
+    display: block;
+}
+
+.filter-popover-panel {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    width: 260px;
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 1rem;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
+    display: none;
+    flex-direction: column;
+    gap: 0.75rem;
+    z-index: 1070;
+}
+
+.filter-dropdown-box.open .filter-popover-panel {
+    display: flex;
+    animation: toastSlideIn 0.2s ease forwards;
+}
+
+.filter-popover-panel select {
+    background-color: var(--input-bg) !important;
+    border: 1px solid var(--input-border) !important;
+    color: var(--text-primary) !important;
+    border-radius: 9px !important;
+    padding: 0.45rem 0.75rem !important;
+    font-size: 0.82rem !important;
+    width: 100%;
+    cursor: pointer;
+}
+
+/* =========================================================
+   BARRA DE PAGINACIÓN (MÁXIMO 10 REGISTROS POR PÁGINA)
+   ========================================================= */
+.pagination-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.85rem 1.25rem;
+    border-top: 1px solid var(--border-color);
+    background: var(--table-head-bg);
+    gap: 0.75rem;
+}
+
+.page-btn-pill {
+    min-width: 32px;
+    height: 32px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    background: var(--input-bg);
+    color: var(--text-primary);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.80rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.page-btn-pill:hover:not(:disabled) {
+    border-color: var(--accent-main);
+    color: var(--accent-main);
+}
+
+.page-btn-pill.active {
+    background: var(--btn-submit-bg);
+    color: var(--btn-submit-text);
+    border-color: transparent;
+}
+
+.page-btn-pill:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
 }
 
 /* =========================================================
@@ -945,8 +1341,9 @@ label, .wp-form-label, .wp-help-text,
         padding: 4px 10px;
     }
 
-    .theme-pill-wrapper:hover {
-        width: 145px;
+    .theme-dropdown-container:hover .theme-pill-trigger,
+    .theme-dropdown-container.open .theme-pill-trigger {
+        width: 168px;
     }
 
     .logout-pill-btn:hover {

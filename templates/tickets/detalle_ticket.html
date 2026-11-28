@@ -12,7 +12,7 @@
 
     <div>
         <span class="status-indicator px-3 py-2 rounded-pill" style="background: var(--card-bg); border: 1px solid var(--border-color);">
-            {% if ticket.estado == 'ABIERTO' %}
+            {% if ticket.estado == 'ABIERTO' or ticket.estado == 'A_RESOLUCION' %}
                 <span class="status-dot-sm dot-abierto"></span>
             {% elif ticket.estado == 'EN_PROCESO' %}
                 <span class="status-dot-sm dot-proceso"></span>
@@ -168,31 +168,34 @@
                 <span class="hud-tag">Gestión</span>
             </div>
 
-            {% if ticket.observacion_resolucion %}
+            {% if ticket.observacion_cierre %}
                 <div class="bento-field mb-3">
-                    <span class="bento-label">Última observación registrada</span>
-                    <div class="bento-desc-box">{{ ticket.observacion_resolucion }}</div>
+                    <span class="bento-label">
+                        Resolución emitida {% if ticket.cerrado_por %}por <strong>{{ ticket.cerrado_por.username }}</strong>{% endif %}
+                        {% if ticket.fecha_cierre %}el {{ ticket.fecha_cierre|date:"d/m/Y H:i" }}{% endif %}
+                    </span>
+                    <div class="bento-desc-box">{{ ticket.observacion_cierre }}</div>
                 </div>
             {% endif %}
 
-            {% if form %}
+            {% if puede_cerrar and form_cierre %}
                 <form method="post" class="mt-2">
                     {% csrf_token %}
                     <div class="mb-3">
                         <label class="form-label-styled">Actualizar Estado del Tique</label>
-                        {{ form.estado }}
+                        {{ form_cierre.estado }}
                     </div>
                     <div class="mb-3">
                         <label class="form-label-styled">Observación de Resolución</label>
-                        {{ form.observacion_resolucion }}
+                        {{ form_cierre.observacion_cierre }}
                     </div>
                     <div class="d-flex justify-content-end gap-2 pt-2">
                         <a href="{% url 'dashboard' %}" class="btn btn-soft-cancel">Volver</a>
-                        <button type="submit" class="btn btn-gradient-submit">Actualizar Expediente</button>
+                        <button type="submit" class="btn btn-gradient-submit">Cerrar Expediente</button>
                     </div>
                 </form>
             {% else %}
-                {% if not ticket.observacion_resolucion %}
+                {% if not ticket.observacion_cierre %}
                     <div class="bento-desc-box mb-3" style="color: var(--text-secondary);">
                         En espera de atención por parte del <strong>Ejecutivo de Área</strong> asignada (<em>{{ ticket.get_area_destino_display }}</em>). Solo el especialista técnico del área puede emitir y cerrar la resolución operacional.
                     </div>

@@ -1,25 +1,87 @@
 {% extends 'base.html' %}
+
 {% block content %}
-<h2 class="mb-4">Métricas de Supervisión (Jefatura de Mesa)</h2>
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+    <div>
+        <div class="d-flex align-items-center gap-2 mb-1">
+            <span class="hud-tag">Supervisión Directiva</span>
+            <span class="hud-tag">KPI &amp; SLA</span>
+        </div>
+        <h3 class="mb-0 card-title-main">Métricas Operacionales del Servicio</h3>
+        <small class="card-subtitle-main">Indicadores consolidados de atención, resolución y carga pendiente</small>
+    </div>
+</div>
+
 <div class="row g-4 mb-4">
-    <div class="col-md-4">
-        <div class="card text-center p-3 shadow-sm border-0 bg-primary text-white">
-            <h3>{{ total }}</h3>
-            <p class="mb-0">Total Incidentes Registrados</p>
+    <div class="col-12 col-md-4">
+        <div class="bento-card h-100">
+            <div class="bento-card-header">
+                <span class="bento-label m-0 text-uppercase fw-bold">Total Incidentes</span>
+                <span class="hud-tag">100%</span>
+            </div>
+            <div class="kpi-mini-value" style="font-size: 2.2rem;">{{ total }}</div>
+            <small class="card-subtitle-main d-block mt-2">Tiques históricos ingresados en plataforma</small>
         </div>
     </div>
-    <div class="col-md-4">
-        <div class="card text-center p-3 shadow-sm border-0 bg-success text-white">
-            <h3>{{ resueltos }}</h3>
-            <p class="mb-0">Tiques Resueltos / Cerrados</p>
+
+    <div class="col-12 col-md-4">
+        <div class="bento-card h-100">
+            <div class="bento-card-header">
+                <span class="bento-label m-0 text-uppercase fw-bold">Pendientes / A Resolución</span>
+                <span class="hud-tag" style="color: #f59e0b;">Activos</span>
+            </div>
+            <div class="kpi-mini-value" style="font-size: 2.2rem; color: #f59e0b;">{{ pendientes }}</div>
+            <small class="card-subtitle-main d-block mt-2">Derivados a áreas técnicas en espera de cierre</small>
         </div>
     </div>
-    <div class="col-md-4">
-        <div class="card text-center p-3 shadow-sm border-0 bg-warning text-dark">
-            <h3>{{ pendientes }}</h3>
-            <p class="mb-0">En Gestión por Departamentos</p>
+
+    <div class="col-12 col-md-4">
+        <div class="bento-card h-100">
+            <div class="bento-card-header">
+                <span class="bento-label m-0 text-uppercase fw-bold">Incidentes Resueltos</span>
+                <span class="hud-tag" style="color: var(--accent-secondary);">Cerrados</span>
+            </div>
+            <div class="kpi-mini-value" style="font-size: 2.2rem; color: var(--accent-secondary);">{{ resueltos }}</div>
+            <small class="card-subtitle-main d-block mt-2">Casos atendidos con observación técnica registrada</small>
         </div>
     </div>
 </div>
-<a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">&larr; Volver a la Bandeja</a>
+
+<div class="bento-card">
+    <div class="bento-card-header">
+        <div class="bento-title-group">
+            <span class="bento-icon-box">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="20" x2="18" y2="10"></line>
+                    <line x1="12" y1="20" x2="12" y2="4"></line>
+                    <line x1="6" y1="20" x2="6" y2="14"></line>
+                </svg>
+            </span>
+            <h5 class="bento-heading">Efectividad de Resolución Operacional</h5>
+        </div>
+        <span class="hud-tag" id="pctResolucionBadge">0%</span>
+    </div>
+
+    <p class="card-subtitle-main small mb-3">
+        Porcentaje de cumplimiento de cierre técnico respecto al volumen total de incidentes capturados por la mesa de ayuda.
+    </p>
+
+    <div style="width: 100%; height: 14px; background: var(--input-bg); border: 1px solid var(--border-color); border-radius: 999px; overflow: hidden;">
+        <div id="pctResolucionBar" style="height: 100%; width: 0%; background: var(--btn-submit-bg); transition: width 0.5s ease;"></div>
+    </div>
+
+    <div class="d-flex justify-content-end mt-4">
+        <a href="{% url 'dashboard' %}" class="btn btn-soft-cancel">Volver a la Bandeja</a>
+    </div>
+</div>
+
+<script>
+    (function() {
+        const total = Number("{{ total|default:0 }}");
+        const resueltos = Number("{{ resueltos|default:0 }}");
+        const pct = total > 0 ? Math.round((resueltos / total) * 100) : 0;
+        document.getElementById('pctResolucionBadge').textContent = pct + '% Resuelto';
+        document.getElementById('pctResolucionBar').style.width = pct + '%';
+    })();
+</script>
 {% endblock %}
