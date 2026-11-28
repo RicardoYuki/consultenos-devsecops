@@ -6,7 +6,7 @@
         <h3 class="mb-0 card-title-main">Bandeja de Incidentes Operacionales</h3>
         <small class="card-subtitle-main">Vista filtrada según privilegios RBAC y jurisdicción de área</small>
     </div>
-    {% if user.is_superuser or perfil.rol == 'JEFE' or perfil.rol == 'JEFE_MESA' or perfil.rol == 'MESA' or perfil.rol == 'EJECUTIVO_MESA' or user.perfilusuario.rol == 'JEFE' or user.perfilusuario.rol == 'JEFE_MESA' or user.perfilusuario.rol == 'MESA' or user.perfilusuario.rol == 'EJECUTIVO_MESA' %}
+    {% if user.is_superuser or perfil.rol == 'JEFE' or perfil.rol == 'JEFE_MESA' or perfil.rol == 'MESA' or perfil.rol == 'EJECUTIVO_MESA' %}
         <a href="{% url 'crear_ticket' %}" class="btn btn-gradient-submit">+ Registrar Nuevo Tique</a>
     {% endif %}
 </div>

@@ -44,7 +44,7 @@
                 {% if user.is_authenticated %}
                     <a href="{% url 'dashboard' %}" class="btn btn-sm btn-theme-outline px-3">Bandeja</a>
 
-                    {% if user.is_superuser or user.perfil.rol == 'JEFE' or user.perfil.rol == 'JEFE_MESA' or user.perfilusuario.rol == 'JEFE' or user.perfilusuario.rol == 'JEFE_MESA' %}
+                    {% if user.is_superuser or user.perfil.rol == 'JEFE' or user.perfil.rol == 'JEFE_MESA' %}
                         <a href="{% url 'reportes' %}" class="btn btn-sm btn-theme-outline px-3">Métricas</a>
                         <a href="{% url 'auditoria' %}" class="btn btn-sm btn-theme-outline px-3">Auditoría</a>
                     {% endif %}
@@ -52,8 +52,6 @@
                     <span class="role-badge">
                         {% if user.perfil %}
                             {{ user.perfil.get_rol_display }}
-                        {% elif user.perfilusuario %}
-                            {{ user.perfilusuario.get_rol_display }}
                         {% elif user.is_superuser %}
                             Administrador
                         {% else %}

@@ -20,7 +20,7 @@
 
             <h3 class="card-title-main mt-3 mb-2">Acceso Denegado a este Módulo</h3>
             <p class="card-subtitle-main mb-4" style="font-size: 0.94rem; line-height: 1.6;">
-                Su perfil operacional actual (<strong>{{ user.perfil.get_rol_display|default:user.perfilusuario.get_rol_display|default:"Operador" }}</strong>) no cuenta con privilegios autorizados para visualizar o modificar este recurso mediante manipulación directa de URL.
+                Su perfil operacional actual (<strong>{{ user.perfil.get_rol_display|default:"Operador" }}</strong>) no cuenta con privilegios autorizados para visualizar o modificar este recurso mediante manipulación directa de URL.
             </p>
 
             <a href="{% url 'dashboard' %}" class="btn btn-gradient-submit">
