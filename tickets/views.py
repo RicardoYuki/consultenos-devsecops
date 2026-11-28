@@ -1,14 +1,18 @@
 from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib.auth import login, logout, authenticate
+from django.contrib.auth import login, logout
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.decorators import login_required
+from django.contrib.admin.models import LogEntry
 from django.core.exceptions import PermissionDenied
 from django.utils import timezone
 from django.views.decorators.debug import sensitive_post_parameters
+from django.views.decorators.cache import never_cache
 from django.contrib import messages
 from .models import Ticket, PerfilUsuario
 from .forms import TicketCreacionForm, TicketCierreForm
 
+
+@never_cache
 @sensitive_post_parameters('password')
 def login_view(request):
     if request.user.is_authenticated:
@@ -33,14 +37,20 @@ def login_view(request):
     return render(request, 'tickets/login.html', {'form': form})
 
 
+@never_cache
 @login_required
 def logout_view(request):
     logout(request)
     return redirect('login')
 
 
+@never_cache
 @login_required
 def dashboard_view(request):
+    if request.user.is_superuser and not hasattr(request.user, 'perfil'):
+        tickets = Ticket.objects.all().order_by('-fecha_creacion')
+        return render(request, 'tickets/dashboard.html', {'tickets': tickets, 'perfil': None})
+
     perfil = request.user.perfil
     
     # Segregación de visibilidad de tiques según rol y área
@@ -54,12 +64,13 @@ def dashboard_view(request):
     return render(request, 'tickets/dashboard.html', {'tickets': tickets, 'perfil': perfil})
 
 
+@never_cache
 @login_required
 def crear_ticket_view(request):
-    perfil = request.user.perfil
+    perfil = getattr(request.user, 'perfil', None)
     
-    # Restricción: solo ejecutivos de mesa o jefe de mesa pueden crear tiques
-    if perfil.rol not in ['EJECUTIVO_MESA', 'JEFE_MESA']:
+    # Restricción: solo ejecutivos de mesa, jefe de mesa o superusuario pueden crear tiques
+    if not request.user.is_superuser and (not perfil or perfil.rol not in ['EJECUTIVO_MESA', 'JEFE_MESA']):
         raise PermissionDenied("Su rol no posee autorización para capturar nuevos incidentes.")
         
     if request.method == 'POST':
@@ -77,21 +88,24 @@ def crear_ticket_view(request):
     return render(request, 'tickets/crear_ticket.html', {'form': form})
 
 
+@never_cache
 @login_required
 def detalle_ticket_view(request, ticket_id):
     ticket = get_object_or_404(Ticket, id=ticket_id)
-    perfil = request.user.perfil
+    perfil = getattr(request.user, 'perfil', None)
     
     # Mitigación BOLA/IDOR: Verificar que el usuario tenga relación legítima con el tique
-    es_jefe = perfil.rol == 'JEFE_MESA'
+    es_jefe = request.user.is_superuser or (perfil and perfil.rol == 'JEFE_MESA')
     es_dueno = ticket.creado_por == request.user
-    es_su_area = ticket.area_destino == perfil.area and perfil.rol == 'EJECUTIVO_AREA'
+    es_su_area = perfil and ticket.area_destino == perfil.area and perfil.rol == 'EJECUTIVO_AREA'
     
     if not (es_jefe or es_dueno or es_su_area):
         raise PermissionDenied("Control de acceso: No tiene autorización para consultar este incidente.")
         
     form_cierre = None
-    if es_su_area and ticket.estado in ['ABIERTO', 'A_RESOLUCION']:
+    puede_cerrar = es_su_area and ticket.estado in ['ABIERTO', 'A_RESOLUCION']
+
+    if puede_cerrar:
         if request.method == 'POST':
             form_cierre = TicketCierreForm(request.POST)
             if form_cierre.is_valid():
@@ -108,14 +122,16 @@ def detalle_ticket_view(request, ticket_id):
     return render(request, 'tickets/detalle_ticket.html', {
         'ticket': ticket, 
         'form_cierre': form_cierre,
-        'puede_cerrar': es_su_area and ticket.estado in ['ABIERTO', 'A_RESOLUCION']
+        'puede_cerrar': puede_cerrar
     })
 
 
+@never_cache
 @login_required
 def reportes_view(request):
-    # Restricción exclusiva para Jefe de Mesa
-    if request.user.perfil.rol != 'JEFE_MESA':
+    perfil = getattr(request.user, 'perfil', None)
+    # Restricción exclusiva para Jefe de Mesa o Administrador
+    if not request.user.is_superuser and (not perfil or perfil.rol != 'JEFE_MESA'):
         raise PermissionDenied("Acceso restringido: vista reservada para supervisión directiva.")
         
     total_tickets = Ticket.objects.count()
@@ -126,4 +142,21 @@ def reportes_view(request):
         'total': total_tickets,
         'resueltos': resueltos,
         'pendientes': pendientes,
+    })
+
+
+@never_cache
+@login_required
+def auditoria_view(request):
+    perfil = getattr(request.user, 'perfil', None)
+    # Control estricto RBAC: Solo Administrador o Jefe de Mesa pueden ver la auditoría
+    if not request.user.is_superuser and (not perfil or perfil.rol not in ['JEFE', 'JEFE_MESA']):
+        raise PermissionDenied("Acceso restringido exclusivamente al rol Administrador / Jefe de Mesa.")
+
+    logs_admin = LogEntry.objects.select_related('user', 'content_type').order_by('-action_time')[:50]
+    tickets_traza = Ticket.objects.select_related('creado_por', 'cerrado_por').order_by('-fecha_creacion')[:50]
+
+    return render(request, 'tickets/auditoria.html', {
+        'logs_admin': logs_admin,
+        'tickets_traza': tickets_traza,
     })
