@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+                <h5 class="mb-0">Expediente Tique #{{ ticket.id }}</h5>
+                <span class="badge bg-primary">{{ ticket.get_estado_display }}</span>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-6"><strong>Cliente:</strong> {{ ticket.nombre_cliente }} ({{ ticket.rut_cliente }})</div>
+                    <div class="col-md-6"><strong>Contacto:</strong> {{ ticket.email_cliente }} | {{ ticket.telefono_cliente }}</div>
+                </div>
+                <div class="mb-3">
+                    <strong>Descripción del Problema:</strong>
+                    <p class="text-muted border p-2 rounded bg-light">{{ ticket.descripcion }}</p>
+                </div>
+                {% if ticket.observacion_cierre %}
+                <div class="alert alert-info">
+                    <strong>Resolución Técnica Aplicada (por {{ ticket.cerrado_por.get_full_name }}):</strong>
+                    <p class="mb-0">{{ ticket.observacion_cierre }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if puede_cerrar %}
+        <div class="card shadow-sm border-0 border-top border-warning border-3">
+            <div class="card-header bg-white py-3">
+                <h6 class="mb-0 text-warning">Resolución y Cierre Técnico (HU-04)</h6>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">Estado de Cierre</label>
+                        {{ form_cierre.estado }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Observaciones Técnicas de Cierre (Mínimo 15 caracteres)</label>
+                        {{ form_cierre.observacion_cierre }}
+                        {% if form_cierre.observacion_cierre.errors %}
+                        <div class="text-danger small">{{ form_cierre.observacion_cierre.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    <button type="submit" class="btn btn-warning w-100">Formalizar Cierre Definitivo</button>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

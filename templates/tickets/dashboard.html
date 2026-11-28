@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Bandeja de Incidentes Operacionales</h2>
+    {% if perfil.rol in 'EJECUTIVO_MESA,JEFE_MESA' %}
+    <a href="{% url 'crear_ticket' %}" class="btn btn-success">+ Registrar Nuevo Tique</a>
+    {% endif %}
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th># ID</th>
+                    <th>Asunto</th>
+                    <th>RUT Cliente</th>
+                    <th>Área Destino</th>
+                    <th>Criticidad</th>
+                    <th>Estado</th>
+                    <th>Acción</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in tickets %}
+                <tr>
+                    <td><strong>#{{ t.id }}</strong></td>
+                    <td>{{ t.asunto }}</td>
+                    <td>{{ t.rut_cliente }}</td>
+                    <td><span class="badge bg-secondary">{{ t.get_area_destino_display }}</span></td>
+                    <td>
+                        <span class="badge {% if t.criticidad == 'CRITICA' %}bg-danger{% elif t.criticidad == 'ALTA' %}bg-warning text-dark{% else %}bg-info text-dark{% endif %}">
+                            {{ t.get_criticidad_display }}
+                        </span>
+                    </td>
+                    <td><span class="badge bg-dark">{{ t.get_estado_display }}</span></td>
+                    <td><a href="{% url 'detalle_ticket' t.id %}" class="btn btn-sm btn-outline-primary">Inspeccionar</a></td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center py-4 text-muted">No existen tiques registrados bajo su jurisdicción técnica.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

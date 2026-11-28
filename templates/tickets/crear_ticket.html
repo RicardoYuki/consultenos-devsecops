@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0">Captura y Derivación de Incidente (HU-02)</h5>
+            </div>
+            <div class="card-body p-4">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">RUT del Cliente</label>
+                            {{ form.rut_cliente }}
+                            {% if form.rut_cliente.errors %}<div class="text-danger small">{{ form.rut_cliente.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Nombre del Cliente</label>
+                            {{ form.nombre_cliente }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Correo Electrónico</label>
+                            {{ form.email_cliente }}
+                            {% if form.email_cliente.errors %}<div class="text-danger small">{{ form.email_cliente.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Teléfono de Contacto</label>
+                            {{ form.telefono_cliente }}
+                            {% if form.telefono_cliente.errors %}<div class="text-danger small">{{ form.telefono_cliente.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Asunto del Requerimiento</label>
+                            {{ form.asunto }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Descripción Detallada</label>
+                            {{ form.descripcion }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Nivel de Criticidad</label>
+                            {{ form.criticidad }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Área de Derivación</label>
+                            {{ form.area_destino }}
+                        </div>
+                    </div>
+                    <div class="mt-4 d-flex justify-content-end">
+                        <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary me-2">Cancelar</a>
+                        <button type="submit" class="btn btn-success">Guardar y Derivar Tique</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

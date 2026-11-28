@@ -1,0 +1,40 @@
+name: Pipeline DevSecOps - Consúltenos
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build-test-security:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 1. Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: 2. Configurar entorno Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 3. Instalar dependencias y herramientas SAST
+        run: |
+          python -m pip install --upgrade pip
+          pip install Django python-dotenv django-axes bleach bandit pip-audit
+
+      - name: 4. Análisis Estático de Seguridad (SAST con Bandit)
+        run: |
+          bandit -r core tickets -ll
+
+      - name: 5. Auditoría de Vulnerabilidades en Dependencias (SCA)
+        run: |
+          pip-audit
+
+      - name: 6. Pruebas Automatizadas de Seguridad y Reglas de Negocio
+        env:
+          SECRET_KEY: 'clave-temporal-ci-testing'
+          DEBUG: 'True'
+        run: |
+          python manage.py test tickets

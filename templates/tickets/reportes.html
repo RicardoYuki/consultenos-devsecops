@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2 class="mb-4">Métricas de Supervisión (Jefatura de Mesa)</h2>
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card text-center p-3 shadow-sm border-0 bg-primary text-white">
+            <h3>{{ total }}</h3>
+            <p class="mb-0">Total Incidentes Registrados</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center p-3 shadow-sm border-0 bg-success text-white">
+            <h3>{{ resueltos }}</h3>
+            <p class="mb-0">Tiques Resueltos / Cerrados</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center p-3 shadow-sm border-0 bg-warning text-dark">
+            <h3>{{ pendientes }}</h3>
+            <p class="mb-0">En Gestión por Departamentos</p>
+        </div>
+    </div>
+</div>
+<a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">&larr; Volver a la Bandeja</a>
+{% endblock %}
